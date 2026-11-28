@@ -154,7 +154,6 @@ rfp-workbench/
 │   ├── reference-screens/             # provided: sample screens (images or PDF) showing the target look and feel
 │   └── STYLE_NOTES.md                 # written in phase 2 from the PDF and the reference screens
 ├── samples/                           # git-ignored sample RFPs and case studies
-├── data/                              # git-ignored local storage volume
 ├── backend/
 │   ├── pyproject.toml  Dockerfile  alembic.ini
 │   ├── alembic/versions/
@@ -308,7 +307,7 @@ Switching topology changes `.env` (`MODEL_PROFILE`, endpoints, API keys, `OPENSE
 | `beat` | same image | `celery -A app.workers.celery_app beat` | Outbox drain trigger, reconciliation schedule |
 | `frontend` | `frontend/` | `vite` (dev) / nginx (pilot) | Proxies `/api` to `api` |
 
-Shared volume `./data` mounted at `/data` for object storage (`LocalDirStore`) and model caches (`HF_HOME=/data/hf`).
+Shared volume `${DATA_DIR}` (default `../pps-data`, outside the source tree) mounted at `/data` for object storage (`LocalDirStore`) and model caches (`HF_HOME=/data/hf`).
 
 ## 9. Styling from the style guide and reference screens
 

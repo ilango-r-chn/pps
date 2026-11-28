@@ -12,7 +12,7 @@ x-backend: &backend
     - ./backend/alembic:/app/alembic
     - ./backend/alembic.ini:/app/alembic.ini:ro
     - ./config:/config:ro
-    - ./data:/data
+    - ${DATA_DIR:-../pps-data}:/data      # storage + model caches, outside the source tree (DATA_DIR in .env)
   extra_hosts:
     - "host.docker.internal:host-gateway"
   depends_on:

@@ -61,7 +61,7 @@ profile, the model per purpose, whether any data leaves the network, the embeddi
   search keeps using the current indexes until both aliases swap in one step. The old indexes are kept 7 days
   (rollback = swap the aliases back: `POST /_aliases`). Re-check `QA_DUP_HIGH` / `QA_DUP_LOW` afterwards.
 - Local models (`MongoDB/voyage-4-nano` embedder, `cross-encoder/ms-marco-MiniLM-L12-v2` reranker) run inside the API and workers on CPU and are
-  cached in `data/hf`. `python -m app.ai.check` interpretation: **FAIL** = the purpose can't serve requests;
+  cached in `../pps-data/hf` (the `DATA_DIR` folder). `python -m app.ai.check` interpretation: **FAIL** = the purpose can't serve requests;
   **WARN** = it responds, but the test answer looks wrong (a quality signal for the chosen model).
 
 ## Everyday commands
@@ -137,7 +137,7 @@ backend/alembic/   migrations (schema changes only through Alembic)
 frontend/src/      api/ (generated types + client), auth/, components/, layout/, features/, styles/tokens.css
 style-guide/       style-guide.pdf, reference-screens/, STYLE_NOTES.md (rules, patterns, screen mapping, decisions)
 samples/           sample RFPs and case studies (git-ignored)
-data/              local object storage and model caches (git-ignored)
+../pps-data/       local object storage and model caches, outside the repo (DATA_DIR in .env)
 ```
 
 ## Phases
