@@ -1,0 +1,10 @@
+{# version: extract-templates-1 #}
+{% include "_document_rules.md.j2" %}
+
+Task: some of the tables below are pricing templates (commercial bid / price bid / BOQ / rate formats the
+bidder must fill in). List each template once: a short title as written (e.g. "Format 3: Priced Bill of
+Quantity"), the `table` ids of its parts (a template split across pages has several), and any filling
+instructions written next to it. Ignore tables that are not forms for prices (e.g. technical specifications,
+SLA tables, payment schedules).
+
+{{ chunk_blocks(chunks) }}

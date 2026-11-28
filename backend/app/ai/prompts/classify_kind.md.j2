@@ -1,0 +1,11 @@
+{# version: classify-kind-1 #}
+Classify one document uploaded as part of an RFP (request for proposal / tender).
+
+Filename: {{ filename }}
+
+The first pages are below. {{ DATA_RULE }}
+
+{{ chunk_blocks(chunks) }}
+
+Choose the single best kind. A document that is the RFP or tender itself is "main", even if it also
+contains annexures, forms or a draft contract inside it.

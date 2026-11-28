@@ -1,0 +1,44 @@
+{
+  "index_patterns": ["{prefix}-chunks-*"],
+  "priority": 100,
+  "template": {
+    "settings": {
+      "index.knn": true,
+      "number_of_shards": 1,
+      "number_of_replicas": 0
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "chunk_id":           { "type": "keyword" },
+        "owner_type":         { "type": "keyword" },
+        "owner_id":           { "type": "keyword" },
+        "proposal_id":        { "type": "keyword" },
+        "document_id":        { "type": "keyword" },
+        "document_kind":      { "type": "keyword" },
+        "case_study_id":      { "type": "keyword" },
+        "element_type":       { "type": "keyword" },
+        "status":             { "type": "keyword" },
+        "service_categories": { "type": "keyword" },
+        "industry":           { "type": "keyword" },
+        "country":            { "type": "keyword" },
+        "page_start":         { "type": "integer" },
+        "page_end":           { "type": "integer" },
+        "ordinal":            { "type": "integer" },
+        "year":               { "type": "integer" },
+        "heading":            { "type": "text", "analyzer": "english" },
+        "text": {
+          "type": "text",
+          "analyzer": "english",
+          "fields": { "exact": { "type": "text", "analyzer": "standard" } }
+        },
+        "embedding": {
+          "type": "knn_vector",
+          "dimension": 1024,
+          "space_type": "innerproduct",
+          "method": { "name": "hnsw", "engine": "faiss" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{# version: document-rules-2 #}
+Rules:
+- Use only the content inside <chunk> blocks. {{ DATA_RULE }}
+- Return null or empty lists for anything that is not stated. Never infer dates or numbers that aren't written.
+- Every non-null value needs at least one citation: the chunk's `doc` value as doc_ref, the page number,
+  and a short verbatim quote (about 10–20 words) copied exactly from the chunk.
+- Respond with JSON only, matching the requested schema.

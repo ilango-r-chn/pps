@@ -1,0 +1,12 @@
+/* PDF viewer (P-Drawer + paper; STYLE_NOTES D6/D7). Tokens only. */
+.pdfv { display: flex; flex-direction: column; gap: var(--space-3); }
+.pdfv-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.pdfv-toolbar .input { width: calc(var(--space-12) + var(--space-4)); text-align: center; }
+.pdfv-canvas { background: var(--color-surface-muted); border: var(--border-width) solid var(--color-border);
+               padding: var(--space-3); overflow: auto; max-height: calc(100vh - var(--space-12) * 4); }
+.pdfv-canvas.fullpage { max-height: none; }
+.pdfv-canvas .react-pdf__Page { margin: 0 auto; box-shadow: var(--shadow-popover); }
+.pdfv-canvas .react-pdf__Page__textContent mark {
+  background: var(--color-highlight); color: transparent; opacity: 0.55; border-radius: var(--radius-sm);
+}
+.pdfv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }

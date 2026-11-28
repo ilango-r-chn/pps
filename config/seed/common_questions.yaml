@@ -1,0 +1,56 @@
+# Starter common questions (FR-27). Loaded idempotently by `python -m app.seed` (matched on text).
+# owner_role: bid_team | delivery | practice
+#
+# Facts that have their own screen are extracted there, not asked here (spec §8.3): client, submission,
+# EMD, performance guarantee, POC/demo and key personnel → Overview; evaluation → Evaluation; timelines and
+# milestones → Timelines; payment terms → Pricing; scope → Scope;
+# eligibility → Eligibility; penalties/LDs/SLA credits → Penalties; service levels and support hours → SLAs.
+questions:
+  - text: What are the service delivery locations?
+    category: Delivery
+    owner_role: delivery
+    guidance: Say whether it is a single location, multiple locations or nationwide, then list each site or group of sites (e.g. "38 district offices") with city/region and the services rendered there.
+  - text: Is offshore or remote delivery allowed?
+    category: Delivery
+    owner_role: delivery
+    guidance: Start with Yes, No, Partly or Not stated for remote delivery and for offshore delivery, then list any restrictions (services that must stay on site, data residency, approvals).
+  - text: What is the expected transition / knowledge transfer approach and duration?
+    category: Delivery
+    owner_role: delivery
+    guidance: Answer in 2–3 sentences.
+  - text: What technologies, platforms or products are mandated or in use?
+    category: Technical
+    owner_role: practice
+    guidance: List technologies with versions where stated.
+  - text: What security, compliance or certification standards must be met?
+    category: Technical
+    owner_role: practice
+    guidance: List standards (e.g. ISO 27001, SOC 2) and data residency rules.
+  - text: What is the current IT landscape (volumes such as users, servers, applications)?
+    category: Technical
+    owner_role: practice
+    guidance: List the scale indicators with numbers.
+  - text: What tools must the bidder provide (ITSM, monitoring, etc.)?
+    category: Technical
+    owner_role: practice
+    guidance: List each tool and whether licences are bidder-provided.
+  - text: Is data migration in scope? If so, summarise the migration scope.
+    category: Delivery
+    owner_role: delivery
+    guidance: Start with Yes, No or Not stated. If yes, summarise in 3–5 bullets — source and target systems, data volumes, approach (e.g. phased or big-bang), cleansing and validation, and who is responsible for what.
+
+# Removed from the master set on 2026-11-27/28 (now covered by screens, see above). The two location
+# questions came back on 2026-11-28 when they left the Overview. The seed deletes them,
+# or deactivates them when a proposal already uses them.
+retired:
+  - What is the overall scope of services requested?
+  - Who is the client and which department or authority is issuing the RFP?
+  - What is the bid submission deadline and mode of submission?
+  - What are the eligibility and pre-qualification criteria for bidders?
+  - What is the Earnest Money Deposit (EMD) amount and form?
+  - What performance bank guarantee is required?
+  - What are the payment terms?
+  - What penalties, liquidated damages or SLA credits apply?
+  - What is the evaluation methodology (technical/commercial weightage)?
+  - What are the service levels (SLAs) and support hours?
+  - What key personnel and minimum team are mandated?

@@ -1,0 +1,13 @@
+# Seed service categories (spec §3.8). Loaded idempotently by `python -m app.seed`.
+categories:
+  - name: Infrastructure Management Services
+    children: [Service Desk, End-User Computing, Data Centre & Server Management,
+               Network & Security Operations, Storage & Backup, Monitoring & NOC]
+  - name: Application Development
+    children: [Custom Development, Integration & APIs, Mobile, Testing & QA]
+  - name: Application Maintenance & Support
+    children: [L1–L3 Support, Enhancements, Legacy Modernisation]
+  - name: Cloud Infrastructure Management
+    children: [Cloud Migration, Cloud Operations, FinOps, DevOps & Platform Engineering, Cloud Security]
+  - name: Greenfield Implementation
+    children: [Solution Design, Build, Cloud Setup, Deployment & Transition, O&M]

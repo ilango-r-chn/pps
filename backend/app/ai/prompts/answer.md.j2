@@ -1,0 +1,10 @@
+{# version: answer-1 #}
+{% include "_document_rules.md.j2" %}
+- Answer only from the chunks. If they don't contain the answer, use status "not_found" and an empty answer.
+- Use status "partial" when the chunks answer only part of the question, and say what is missing.
+- Keep the answer short and factual{% if guidance %}, and follow this guidance: {{ guidance }}{% endif %}.
+- Cite every claim. Quote the exact words from the chunk; never paraphrase inside a quote.
+
+Question: {{ question }}
+
+{{ chunk_blocks(chunks) }}

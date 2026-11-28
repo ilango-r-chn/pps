@@ -1,0 +1,120 @@
+# RFP Workbench — laptop stack. Ollama runs natively on the host (see README).
+# OpenSearch security is disabled here FOR LAPTOP USE ONLY (design.md §10).
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  image: rfp-workbench-backend:dev
+  env_file: .env
+  volumes:
+    - ./backend/app:/app/app
+    - ./backend/alembic:/app/alembic
+    - ./backend/alembic.ini:/app/alembic.ini:ro
+    - ./config:/config:ro
+    - ./data:/data
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  depends_on:
+    db:
+      condition: service_healthy
+    valkey:
+      condition: service_started
+    opensearch:
+      condition: service_started
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rfpw}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rfpw}
+      POSTGRES_DB: ${POSTGRES_DB:-rfpw}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"   # local development only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rfpw}"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  opensearch:
+    image: opensearchproject/opensearch:3
+    environment:
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g"
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+      nofile: { soft: 65536, hard: 65536 }
+    volumes:
+      - osdata:/usr/share/opensearch/data
+    ports:
+      - "9200:9200"   # local development only
+
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:3
+    profiles: ["tools"]
+    environment:
+      - OPENSEARCH_HOSTS=["http://opensearch:9200"]
+      - DISABLE_SECURITY_DASHBOARDS_PLUGIN=true
+    ports:
+      - "5601:5601"
+    depends_on: [opensearch]
+
+  valkey:
+    image: valkey/valkey:8
+    ports:
+      - "6379:6379"   # local development only
+
+  api:
+    <<: *backend
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/app"
+    environment:
+      EMBED_ROLE: query        # embeds search queries only: smaller dtype (models.yaml query_dtype)
+    ports:
+      - "8000:8000"
+
+  worker-ingest:
+    <<: *backend
+    command: celery -A app.workers.celery_app worker -Q ingest -c 2 -n ingest@%h --loglevel=INFO
+
+  worker-embed:
+    <<: *backend
+    command: celery -A app.workers.celery_app worker -Q embed -c 1 -n embed@%h --loglevel=INFO
+
+  worker-llm:
+    <<: *backend
+    command: celery -A app.workers.celery_app worker -Q llm -c 1 -n llm@%h --loglevel=INFO
+    environment:
+      EMBED_ROLE: query        # extraction embeds hint queries only
+
+  beat:
+    <<: *backend
+    command: celery -A app.workers.celery_app beat --loglevel=INFO --schedule /tmp/celerybeat-schedule
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm install --no-audit --no-fund && npm run dev -- --host 0.0.0.0"
+    environment:
+      - VITE_API_PROXY=http://api:8000
+      - NPM_CONFIG_REGISTRY=${NPM_REGISTRY:-https://registry.npmjs.org/}
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  osdata:
+  frontend_node_modules:

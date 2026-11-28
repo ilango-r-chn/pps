@@ -1,0 +1,12 @@
+.env
+samples/
+data/
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+frontend/dist/
+.ruff_cache/
+*.tsbuildinfo
+.claude/settings.local.json

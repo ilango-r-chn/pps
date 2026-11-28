@@ -1,0 +1,14 @@
+/* Documents feature. Tokens only. */
+.dropzone { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); margin: var(--space-4) 0;
+            padding: var(--space-8) var(--space-4); border: var(--border-width) dashed var(--color-border-control);
+            border-radius: var(--radius-md); background: var(--color-surface-muted); text-align: center; }
+.dropzone svg { width: var(--size-icon-lg); height: var(--size-icon-lg); color: var(--color-accent); }
+.dropzone.dragging { border-color: var(--color-accent); background: var(--color-selected); }
+.dropzone p { margin: 0; color: var(--color-text-muted); }
+.file-list { list-style: none; margin: 0; padding: 0; }
+.file-list li { display: grid; grid-template-columns: 1fr auto auto; gap: var(--space-3); align-items: center;
+                padding: var(--space-2) 0; border-bottom: var(--border-width) solid var(--color-divider); }
+.proc-doc { margin-top: var(--space-4); }
+.proc-doc h3 { margin-bottom: var(--space-1); }
+.doc-actions { display: flex; flex-wrap: nowrap; gap: var(--space-1); }
+.doc-progress { min-width: calc(var(--space-12) * 3); }

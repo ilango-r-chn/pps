@@ -1,0 +1,27 @@
+{
+  "index_patterns": ["{prefix}-questions-*"],
+  "priority": 100,
+  "template": {
+    "settings": {
+      "index.knn": true,
+      "number_of_shards": 1,
+      "number_of_replicas": 0
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "question_ref": { "type": "keyword" },
+        "ref_type":     { "type": "keyword" },
+        "proposal_id":  { "type": "keyword" },
+        "active":       { "type": "boolean" },
+        "text":         { "type": "text", "analyzer": "english" },
+        "embedding": {
+          "type": "knn_vector",
+          "dimension": 1024,
+          "space_type": "innerproduct",
+          "method": { "name": "hnsw", "engine": "faiss" }
+        }
+      }
+    }
+  }
+}

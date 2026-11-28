@@ -1,0 +1,196 @@
+/*
+ * Design tokens — the ONLY source of colours, fonts, sizes, spacing, radii and shadows.
+ * Sources: style-guide/style-guide.pdf (exact values win) and style-guide/reference-screens/
+ * (layout and composition win). Every decision is recorded in style-guide/STYLE_NOTES.md.
+ */
+:root {
+  /* ================================================================ palette (style guide p.1) */
+  --color-brand-500: #0092d7;   /* Brand blue — accent, selection, progress. Not for small text (3.45:1). */
+  --color-action-600: #006fa6;  /* Action blue — buttons and links (5.49:1 with white) */
+  --color-ink-900: #0b0d0e;     /* Near black — navigation, main text */
+  --color-canvas-50: #f4f7fa;   /* Canvas — page background */
+  --color-tint-50: #e5f5fc;     /* Blue tint — citation and selection */
+  --color-border-200: #dce4ea;  /* Border — dividers and outlines */
+  --color-white: #ffffff;
+
+  /* Supporting neutrals (reference screens; not defined in the PDF) */
+  --color-slate-700: #475866;   /* neutral badge text (6.40:1 on slate-100) */
+  --color-slate-600: #536474;   /* muted text (6.10:1 white, 5.67:1 canvas) */
+  --color-slate-450: #7d8e9b;   /* form control border — darkened from reference #bac8d2 for 3:1 (STYLE_NOTES D4) */
+  --color-slate-300: #bac8d2;
+  --color-slate-150: #e5edf2;   /* progress track */
+  --color-slate-100: #eaf0f4;   /* neutral badge bg */
+  --color-slate-75: #e6edf2;    /* table row divider */
+  --color-nav-300: #aab8c2;     /* nav section labels (9.59:1 on ink) */
+  --color-nav-200: #c8d3da;     /* nav items (12.79:1 on ink) */
+  --color-nav-800: #173341;     /* nav hover / active */
+  --color-tint-200: #bce3f4;    /* citation chip border */
+  --color-yellow-200: #fff0a2;  /* quote highlight in the viewer */
+  --color-green-400: #3fb27f;   /* status dot on dark nav (7.31:1 on ink) */
+
+  /* Status (style guide p.3; values from reference screens) */
+  --color-success-700: #16633f;  --color-success-50: #e5f5eb;   /* 6.43:1 */
+  --color-warning-700: #865500;  --color-warning-50: #fff0d3;   /* 5.63:1 */
+  --color-warning-400: #d99a23;  --color-warning-25: #fff8e9;
+  --color-danger-700: #a72c36;   --color-danger-50: #fce9eb;    /* 5.89:1 */
+
+  /* ================================================================ semantic colours */
+  --color-bg: var(--color-canvas-50);
+  --color-surface: var(--color-white);
+  --color-surface-muted: var(--color-canvas-50);   /* table headers, paper */
+  --color-text: var(--color-ink-900);
+  --color-text-muted: var(--color-slate-600);
+  --color-text-inverse: var(--color-white);
+  --color-border: var(--color-border-200);
+  --color-border-control: var(--color-slate-450);
+  --color-divider: var(--color-slate-75);
+  --color-accent: var(--color-brand-500);
+  --color-action: var(--color-action-600);
+  --color-action-text: var(--color-white);
+  --color-hover: var(--color-tint-50);
+  --color-row-hover: color-mix(in srgb, var(--color-tint-50) 55%, transparent);   /* D19 table row hover */
+  --color-row-selected: color-mix(in srgb, var(--color-success-50) 70%, transparent);
+  --color-selected: var(--color-tint-50);
+  --color-focus: var(--color-brand-500);
+  --color-progress-track: var(--color-slate-150);
+  --color-highlight: var(--color-yellow-200);
+
+  --color-nav-bg: var(--color-ink-900);
+  --color-nav-text: var(--color-nav-200);
+  --color-nav-label: var(--color-nav-300);
+  --color-nav-active-bg: var(--color-nav-800);
+  --color-nav-ok: var(--color-green-400);
+  --color-nav-warn: var(--color-warning-400);
+
+  --color-citation-bg: var(--color-tint-50);
+  --color-citation-text: var(--color-action-600);
+  --color-citation-border: var(--color-tint-200);
+
+  --color-status-neutral-bg: var(--color-slate-100);   --color-status-neutral-text: var(--color-slate-700);
+  --color-status-success-bg: var(--color-success-50);  --color-status-success-text: var(--color-success-700);
+  --color-status-warning-bg: var(--color-warning-50);  --color-status-warning-text: var(--color-warning-700);
+  --color-status-danger-bg: var(--color-danger-50);    --color-status-danger-text: var(--color-danger-700);
+  --color-status-info-bg: var(--color-tint-50);        --color-status-info-text: var(--color-action-600);
+
+  --color-notice-border: var(--color-warning-400);
+  --color-notice-bg: var(--color-warning-25);
+  --color-backdrop: rgb(11 13 14 / 44%);
+
+  /* ================================================================ typography (style guide p.2) */
+  --font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: var(--font-sans);
+
+  /* Compact density (STYLE_NOTES D17, user request): titles start at 20px and step down; only dashboard
+     metric cards are larger. PDF values in brackets. */
+  --font-size-page-title: 20px;  --line-height-page-title: 26px;   /* Page title   [28/34] */
+  --font-size-section: 16px;     --line-height-section: 22px;      /* Section      [18/24] */
+  --font-size-card-title: 14px;  --line-height-card-title: 20px;   /* Card title   [15/20] */
+  --font-size-body: 13px;        --line-height-body: 20px;         /* Body         [14/22] */
+  --font-size-meta: 12px;        --line-height-meta: 16px;         /* Metadata     [12/18] */
+  /* Roles the PDF doesn't define — reference-screen values (STYLE_NOTES D2) */
+  --font-size-table: 13px;
+  --font-size-badge: 11px;
+  --font-size-nav-label: 10px;
+  --font-size-brand: 15px;
+  --font-size-metric: 30px;      /* dashboard metric cards: the one place larger than page titles (D17) */
+  --line-height-control: 16px;   /* buttons and inputs: 16 + 2×6 padding + 2×1 border = 30px controls */
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-heavy: 800;
+  --letter-spacing-title: -0.3px;
+  --letter-spacing-label: 1.4px;
+
+  /* ================================================================ spacing (style guide p.2) */
+  --space-0: 0;
+  --space-half: 2px;   /* hairline gaps only (e.g. tab underline offset) */
+  --space-1: 4px;
+  --space-1-5: 6px;    /* compact control and table-cell padding (D17) */
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* ================================================================ layout (style guide p.2) */
+  --layout-nav-width: 232px;
+  --layout-nav-width-compact: 176px;   /* reference: ≤ 900px */
+  --layout-nav-width-collapsed: 56px;  /* icon-only nav (D16): 8 + 40 + 8 */
+  --layout-topbar-height: 40px;        /* thin context bar (D16, D17) */
+  --layout-header-height: 68px;
+  --layout-content-max: 1600px;
+  --layout-page-padding: var(--space-4);   /* D17 [32px] */
+  --layout-drawer-width: 560px;
+  --layout-dialog-width: 520px;
+  --layout-dialog-width-wide: 760px;
+  --size-logo: 34px;
+  --size-icon: 16px;
+  --size-icon-lg: 28px;
+  --size-card-icon: 28px;     /* card header icon tile (D19) */
+  --size-meter: 8px;          /* progress meter height (D19) */
+  --size-tracker: 22px;       /* tracker block height (D19) */
+  --size-control-height: 30px;   /* D17 [36px] */
+  --size-search-min: 230px;
+  --size-progress: 7px;
+  --size-tab-underline: 3px;
+
+  /* ================================================================ shape and depth */
+  --radius-sm: 4px;      /* badges */
+  --radius-input: 7px;   /* style guide p.3: inputs 7px corners */
+  --radius-md: 8px;      /* cards (style guide p.2) */
+  --radius-lg: 12px;     /* dialogs (reference) */
+  --radius-pill: 999px;
+  --border-width: 1px;
+  --border-accent-width: 3px;   /* notice left border, active nav inset */
+  --focus-ring-width: 3px;      /* style guide p.3 */
+  --focus-ring-offset: 4px;
+  --shadow-card: 0 1px 2px rgb(11 13 14 / 6%), 0 1px 1px rgb(11 13 14 / 3%);   /* D19 */
+  --shadow-card-hover: 0 4px 12px rgb(11 13 14 / 10%);
+  --shadow-drawer: -12px 0 50px rgb(0 0 0 / 13%);
+  --shadow-dialog: 0 20px 60px rgb(11 13 14 / 20%);
+  --shadow-popover: 0 8px 24px rgb(11 13 14 / 14%);
+  --opacity-disabled: 0.45;
+
+  /* Key dates and time charts (P-Timeline, D18). Every key-date type has its own hue: a rule (dots, chart points,
+     tile top border), a tint (tile background) and a text shade (>= 6:1 on its tint). The submission deadline is
+     the one solid tile. Each tile also carries its event name, so colour is never the only cue. */
+  --color-date-strong: var(--color-action-600);  --color-date-strong-text: var(--color-white);
+  --color-kd-issue-rule: #5b6fd6;    --color-kd-issue-bg: #e8ecfb;    --color-kd-issue-text: #33429a;
+  --color-kd-query-rule: #d99a23;    --color-kd-query-bg: #fff0d3;    --color-kd-query-text: #865500;
+  --color-kd-prebid-rule: #8e6ad8;   --color-kd-prebid-bg: #f1ebfb;   --color-kd-prebid-text: #5b3a9c;
+  --color-kd-present-rule: #9aa52c;  --color-kd-present-bg: #f3f5df;  --color-kd-present-text: #50570f;
+  --color-kd-opening-rule: #3fb27f;  --color-kd-opening-bg: #e5f5eb;  --color-kd-opening-text: #16633f;
+  --color-kd-award-rule: #d0559a;    --color-kd-award-bg: #fbe9f3;    --color-kd-award-text: #8a2860;
+  --color-kd-start-rule: #e07b39;    --color-kd-start-bg: #fdeee3;    --color-kd-start-text: #8a4210;
+  --color-kd-other-rule: #7d8e9b;    --color-kd-other-bg: #eaf0f4;    --color-kd-other-text: #475866;
+  --size-date-tile-min: 156px;
+  --color-date-row-strong: var(--color-tint-50);    /* row highlight for the submission deadline */
+  --color-chart-implementation: var(--color-brand-500);
+  --color-chart-om: var(--color-slate-450);
+  --color-chart-milestone: var(--color-action-600);
+  --color-chart-grid: var(--color-divider);
+  --color-chart-today: var(--color-warning-400);
+  --size-chart-row: 26px;
+  --size-chart-bar: 10px;
+  --size-chart-point: 10px;
+  --size-chart-point-strong: 14px;
+  --size-chart-label: 260px;
+  --size-chart-label-compact: 140px;
+
+  /* Breakpoints (reference screens). CSS can't use variables in @media, so these document the values
+     used literally in @media rules: --bp-compact 900px (narrow nav), --bp-mobile 650px (stacked). */
+  --bp-compact: 900px;
+  --bp-mobile: 650px;
+
+  --z-sticky: 2;
+  --z-drawer: 5;
+  --z-dialog: 8;
+  --z-toast: 9;
+  --z-tooltip: 10;
+
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+}

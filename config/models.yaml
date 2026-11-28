@@ -1,0 +1,132 @@
+# Model profiles and purposes (ai-models.md §5).
+# Code asks for a purpose; this file decides which model serves it.
+# ${VAR:-default} is substituted from the environment when loaded.
+
+active_profile: ${MODEL_PROFILE:-laptop}
+
+providers:
+  ollama:    { kind: litellm, base_url: "${OLLAMA_URL:-http://host.docker.internal:11434}" }
+  vllm:      { kind: litellm, base_url: "${VLLM_URL}", api_key: "${VLLM_API_KEY:-none}" }
+  anthropic: { kind: litellm, api_key: "${ANTHROPIC_API_KEY}" }
+  local_st:  { kind: sentence_transformers, device: "${TORCH_DEVICE:-cpu}" }
+  http_embed:  { kind: openai_embeddings, base_url: "${EMBED_URL}" }
+  http_rerank: { kind: http_rerank, base_url: "${RERANK_URL}" }
+  voyage:    { kind: voyage, api_key: "${VOYAGE_API_KEY}" }
+
+models:
+  qwen3-14b-local:
+    provider: ollama
+    model: ollama_chat/qwen3:14b
+    context_window: 16384          # sent as num_ctx: Ollama's default is much smaller
+    max_output_tokens: 2048
+    temperature: 0.1
+    max_concurrency: 1
+    options: { think: false }
+    structured_output: json_schema # Ollama `format` with the JSON schema
+    external: false
+
+  qwen3-8b-local:                  # 16–24 GB laptops (ai-models.md §4); ~7.6 GB in Ollama at 16K context
+    provider: ollama
+    model: ollama_chat/qwen3:8b
+    context_window: 16384          # use 8192 on 16 GB machines
+    max_output_tokens: 4096        # long lists (rate cards, SLA tables) with citations need room
+    temperature: 0.1
+    max_concurrency: 1
+    options: { think: false }
+    structured_output: json_schema
+    external: false
+
+  qwen-large-vllm:
+    provider: vllm
+    model: openai/<served-model-name>
+    context_window: 65536
+    max_output_tokens: 4096
+    temperature: 0.1
+    max_concurrency: 8
+    structured_output: json_schema # vLLM structured outputs
+    external: false
+
+  claude-sonnet:
+    provider: anthropic
+    model: anthropic/claude-sonnet-5-5
+    context_window: 200000
+    input_budget_cap: 60000        # ai-models.md §8
+    max_output_tokens: 8192
+    temperature: 0.1
+    max_concurrency: 8
+    structured_output: json_schema
+    external: true
+
+  claude-haiku:
+    provider: anthropic
+    model: anthropic/claude-haiku-5-5
+    context_window: 200000
+    input_budget_cap: 60000
+    max_output_tokens: 4096
+    temperature: 0.1
+    max_concurrency: 16
+    structured_output: json_schema
+    external: true
+
+embedders:
+  voyage4-nano-local:
+    provider: local_st
+    model: MongoDB/voyage-4-nano   # moved from voyageai/voyage-4-nano (same weights); Apache 2.0
+    trust_remote_code: true        # query/document prompts come from the model card
+    max_seq_length: 1024
+    query_dtype: bfloat16          # processes that only embed queries (API, llm worker): 0.6 GB instead of 1.9 GB,
+                                   # same vectors (cosine 1.0); documents stay float32 (bf16 is ~50x slower on CPU)
+    dim: 1024                      # Matryoshka truncation + re-normalise
+    space: voyage4-1024            # shared with the Voyage 4 cloud models
+    batch_size: 16
+    external: false
+  voyage4-cloud:
+    provider: voyage
+    document_model: voyage-4-large
+    query_model: voyage-4-lite
+    dim: 1024
+    space: voyage4-1024
+    external: true
+  qwen3-embed-8b-gpu:
+    provider: http_embed
+    model: Qwen/Qwen3-Embedding-8B
+    query_prompt: "Instruct: Given a question about an RFP, retrieve passages that answer it\nQuery: "
+    dim: 1024
+    space: qwen3emb8b-1024         # different space → re-index required
+    external: false
+
+rerankers:
+  # Laptop default: ~1.8 s for 30 passages on Docker CPU (bge-m3: ~19 s). English only (NFR-9). ai-models.md §3.1
+  minilm-l12-local: { provider: local_st, model: cross-encoder/ms-marco-MiniLM-L12-v2, max_length: 512, batch_size: 16, external: false }
+  bge-m3-local: { provider: local_st, model: BAAI/bge-reranker-v2-m3, batch_size: 16, external: false }   # multilingual; GPU / MPS
+  qwen3-rerank-4b-gpu: { provider: http_rerank, model: Qwen/Qwen3-Reranker-4B, external: false }
+  voyage-rerank: { provider: voyage, model: rerank-2.5, external: true }
+
+profiles:
+  laptop:
+    # qwen3:8b because this dev laptop has 24 GB RAM. On 32 GB+, switch all five to qwen3-14b-local.
+    extract: qwen3-8b-local
+    answer: qwen3-8b-local
+    suggest: qwen3-8b-local
+    rationale: qwen3-8b-local
+    fast: qwen3-8b-local
+    embed: voyage4-nano-local
+    rerank: minilm-l12-local       # bge-m3-local is better but ~10x slower on CPU
+  cloud-gpu:
+    extract: qwen-large-vllm
+    answer: qwen-large-vllm
+    suggest: qwen-large-vllm
+    rationale: qwen-large-vllm
+    fast: qwen-large-vllm
+    embed: voyage4-nano-local      # or qwen3-embed-8b-gpu after a re-index
+    rerank: qwen3-rerank-4b-gpu
+  cloud-api:
+    extract: claude-sonnet
+    answer: claude-sonnet
+    suggest: claude-haiku
+    rationale: claude-sonnet
+    fast: claude-haiku
+    embed: voyage4-cloud
+    rerank: voyage-rerank
+
+overrides: {}                      # e.g. { answer: claude-sonnet } to mix profiles

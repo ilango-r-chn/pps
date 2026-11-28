@@ -1,0 +1,93 @@
+/* Application shell — P-Shell (reference-screens/index.html + styles.css; style guide p.2), adapted per D16:
+   dark nav collapsed to icons by default (expandable to 232px with labels), thin sticky context bar, full-width
+   content with 32px page padding. Tokens only. */
+.shell {
+  display: grid; grid-template-columns: var(--layout-nav-width-collapsed) minmax(0, 1fr); min-height: 100vh;
+  transition: grid-template-columns var(--duration-base) ease;
+}
+.shell.nav-expanded { grid-template-columns: var(--layout-nav-width) minmax(0, 1fr); }
+@media (prefers-reduced-motion: reduce) { .shell { transition: none; } }
+
+.sidenav {
+  position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden auto;
+  padding: var(--space-4) var(--space-2); background: var(--color-nav-bg); color: var(--color-text-inverse);
+}
+.nav-expanded .sidenav { padding: var(--space-4) var(--space-3); }
+
+/* Collapsed: labels hidden but the icon cell stays the same, so items don't jump when toggling. */
+.navtext { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell:not(.nav-expanded) .navtext { display: none; }
+
+.brand {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-3); margin: 0 0 var(--space-6);
+  color: var(--color-text-inverse); font-size: var(--font-size-brand); font-weight: var(--font-weight-bold); text-decoration: none;
+}
+.nav-expanded .brand { justify-content: flex-start; margin-bottom: var(--space-6); }
+.logo {
+  display: grid; place-items: center; flex: none; width: var(--size-logo); height: var(--size-logo); border-radius: var(--radius-md);
+  background: var(--color-accent); color: var(--color-ink-900); font-weight: var(--font-weight-heavy);
+}
+.navlabel {
+  margin: var(--space-4) var(--space-3) var(--space-1); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  color: var(--color-nav-label); font-size: var(--font-size-nav-label); letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+.brand + nav > .navlabel:first-child { margin-top: 0; }
+.navsep { margin: var(--space-3) var(--space-2); border: 0; border-top: var(--border-width) solid var(--color-nav-active-bg); }
+.navsep + .navlabel { margin-top: var(--space-3); }
+
+.navlink {
+  display: flex; align-items: center; gap: var(--space-3); width: 100%; margin: var(--space-half) 0; padding: var(--space-1-5) var(--space-3);
+  border: 0; border-radius: var(--radius-input); background: none; color: var(--color-nav-text);
+  font: inherit; font-weight: var(--font-weight-semibold); text-align: left; text-decoration: none; cursor: pointer;
+}
+.navlink svg { width: var(--size-icon); height: var(--size-icon); flex: none; }
+.navlink:hover, .navlink.active { background: var(--color-nav-active-bg); color: var(--color-text-inverse); }
+.navlink.active { box-shadow: inset var(--border-accent-width) 0 var(--color-accent); }
+.navlink:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus); outline-offset: 0; }
+
+.sidefoot { margin-top: auto; padding-top: var(--space-4); color: var(--color-nav-label); font-size: var(--font-size-meta); line-height: var(--line-height-meta); }
+.sidefoot .health { display: block; padding: 0 var(--space-3) var(--space-2); }
+.sidefoot .dot { color: var(--color-nav-ok); }
+.sidefoot .dot.bad { color: var(--color-nav-warn); }
+.navtoggle { margin-bottom: 0; }
+
+.main { min-width: 0; }
+.topbar {
+  position: sticky; top: 0; z-index: var(--z-sticky);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  height: var(--layout-topbar-height); padding: 0 var(--layout-page-padding);
+  background: var(--color-surface); border-bottom: var(--border-width) solid var(--color-border);
+}
+/* Title row: "<Proposal> — <View>" keeps priority; the client/deadline meta shrinks (and truncates) first. */
+.topbar-title { flex: 1 1 auto; display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; white-space: nowrap;
+                container-type: inline-size; }
+.topbar-name, .topbar-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.topbar-name { flex: 0 1 auto; }
+.topbar-meta { flex: 0 1000 auto; margin-left: var(--space-2); color: var(--color-text-muted); font-size: var(--font-size-meta); }
+.topbar-view { flex: none; color: var(--color-text-muted); }
+/* Not enough room for name + view + client/deadline: drop the meta rather than show a stub. */
+@container (max-width: 640px) { .topbar-meta { display: none; } } /* style-lint-allow */
+.topbar-actions { flex: none; gap: var(--space-2); }
+/* Compact controls so the bar stays thin. */
+.topbar-actions .select { min-height: 0; padding: var(--space-1) var(--space-2); font-size: var(--font-size-meta); }
+.topbar-actions label { font-size: var(--font-size-meta); }
+.content { padding: var(--space-3) var(--layout-page-padding) var(--space-6); }
+
+@media (max-width: 900px) {
+  .shell.nav-expanded { grid-template-columns: var(--layout-nav-width-compact) minmax(0, 1fr); }
+  .content { padding: var(--space-4); }
+}
+@media (max-width: 650px) {
+  .shell, .shell.nav-expanded { display: block; }
+  .sidenav, .nav-expanded .sidenav { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center;
+             gap: var(--space-1); padding: var(--space-2); overflow: visible; }
+  .sidenav nav { display: contents; }
+  .shell .navtext, .navlabel, .navsep, .sidefoot { display: none; }
+  .brand, .nav-expanded .brand { margin: 0 var(--space-2) 0 0; }
+  .navlink { width: auto; margin: 0; }
+  .topbar { position: static; height: auto; min-height: var(--layout-topbar-height); flex-wrap: wrap; padding: var(--space-2) var(--space-4); }
+  .topbar-meta { display: none; }
+  .topbar-actions { flex: 1 1 100%; flex-wrap: wrap; }
+  .content { padding: var(--space-4); }
+}

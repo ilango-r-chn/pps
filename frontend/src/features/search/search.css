@@ -1,0 +1,18 @@
+/* Search and Key Considerations (P-Card, P-Toolbar, P-Citation; reference search()). Tokens only. */
+.answer-text { white-space: pre-wrap; margin: var(--space-1) 0 var(--space-2); }
+
+.passages { list-style: none; margin: 0; padding: 0; }
+.passage { padding: var(--space-2) 0; border-bottom: var(--border-width) solid var(--color-divider); }
+.passage:first-child { padding-top: 0; }
+.passage:last-child { border-bottom: 0; padding-bottom: 0; }
+.passage-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.passage-head h3 { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.passage-text { margin: var(--space-1) 0; overflow-wrap: anywhere; }
+
+.kc-list { list-style: none; margin: 0; padding: 0; }
+.kc-item { padding: var(--space-2) 0; border-bottom: var(--border-width) solid var(--color-divider); }
+.kc-item:first-child { padding-top: 0; }
+.kc-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.kc-head { display: flex; align-items: center; gap: var(--space-2); }
+.kc-actions { margin-left: auto; display: inline-flex; gap: var(--space-1); }
+.kc-note { margin: var(--space-1) 0; }

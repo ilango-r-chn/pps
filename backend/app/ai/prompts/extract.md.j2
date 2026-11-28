@@ -1,0 +1,19 @@
+{# version: extract-2 #}
+{% include "_document_rules.md.j2" %}
+- Copy names, amounts and dates as written; convert dates to ISO 8601 only when the full date is stated.
+- When documents disagree (for example an addendum changes a value), return each value with its own citation.
+- confidence: high = stated explicitly; medium = stated but needs reading across passages; low = uncertain.
+{% for n in notes %}
+- {{ n }}
+{% endfor %}
+
+Task: from the RFP chunks below, extract {{ task }}.
+{% if categories %}
+
+Service category list (use these names exactly):
+{% for c in categories %}
+- {{ c }}
+{% endfor %}
+{% endif %}
+
+{{ chunk_blocks(chunks) }}

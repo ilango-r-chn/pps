@@ -1,0 +1,18 @@
+{# version: kc-category-1 #}
+Classify this bid note into one category.
+
+Categories:
+- commercial: prices, payment, EMD, guarantees, penalties, taxes, contract value
+- delivery: scope of services, locations, onsite/offshore, transition, operations
+- technical: technologies, platforms, architecture, security standards, tools
+- compliance: eligibility, certifications, legal and regulatory conditions, evaluation rules
+- timeline: dates, deadlines, durations, milestones
+- staffing: roles, team size, key personnel, qualifications
+- risk: anything that could hurt the bid or the delivery (unusual liabilities, ambiguity, tight constraints)
+- other: none of the above
+
+Use only the text inside the note block. {{ DATA_RULE | replace("chunk blocks", "the note block") }}
+
+<note>
+{{ text }}
+</note>
