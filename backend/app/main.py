@@ -31,9 +31,24 @@ def _search_setup_with_retry(stop: threading.Event) -> None:
         warm_up()
 
 
+def _cancel_superseded_jobs() -> None:
+    """Housekeeping at start: jobs replaced by newer runs no longer show as queued/running."""
+    from app.db.session import session_scope
+    from app.services.jobs import cancel_superseded
+
+    try:
+        with session_scope() as s:
+            n = cancel_superseded(s)
+        if n:
+            log.info("jobs.cancelled_superseded", count=n)
+    except Exception as exc:  # the database may still be starting; next start tries again
+        log.warning("jobs.cleanup_skipped", error=str(exc)[:200])
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     configure_logging()
+    _cancel_superseded_jobs()
     stop = threading.Event()
     threading.Thread(target=_search_setup_with_retry, args=(stop,), daemon=True, name="search-setup").start()
     yield

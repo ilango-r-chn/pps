@@ -69,3 +69,19 @@ def mark_skipped(session: Session, job: Job, reason: str) -> None:
     job.status = "skipped"
     job.finished_at = utcnow()
     job.message = reason[:500]
+
+
+def cancel_superseded(session: Session) -> int:
+    """Queued or running jobs that a newer job for the same target and step has replaced (left behind by worker
+    restarts or earlier reprocess runs) are marked cancelled, so nothing shows them as still pending."""
+    from sqlalchemy import and_, exists
+    from sqlalchemy.orm import aliased
+
+    newer = aliased(Job)
+    stale = session.scalars(select(Job).where(
+        Job.status.in_(("queued", "running")), Job.target_id.is_not(None), Job.step.is_not(None),
+        exists().where(and_(newer.target_id == Job.target_id, newer.step == Job.step, newer.created_at > Job.created_at)),
+    )).all()
+    for j in stale:
+        j.status, j.message, j.finished_at = "cancelled", "Superseded by a newer run", utcnow()
+    return len(stale)

@@ -36,6 +36,8 @@ SNIPPET_CHARS = 220
 class SearchUnavailable(Exception):
     """OpenSearch or the query embedder can't serve the request right now (spec §13)."""
 
+    USER_MESSAGE = "Search is temporarily unavailable, so this couldn't run. It recovers by itself; try again in a minute."
+
 
 @dataclass(frozen=True)
 class SearchScope:

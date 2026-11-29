@@ -4,6 +4,7 @@ Input: page/slide titles + the first ~6,000 tokens of text + any page that menti
 as <chunk> blocks. Output: CaseStudyCard. Practice department names are mapped to ids by code.
 """
 
+import datetime as dt
 import re
 import uuid
 
@@ -60,7 +61,24 @@ def build_card(case_study_id: uuid.UUID) -> CaseStudyCard:
         chunks.append(ChunkRef(doc_ref="CS1", text=t, page_start=n))
         used += cost
     prompt = render("case_study_card.md.j2", filename=filename, departments=departments, chunks=chunks).text
-    return gateway.complete_structured("extract", prompt, CaseStudyCard)
+    card = gateway.complete_structured("extract", prompt, CaseStudyCard)
+    if card.year and _only_render_date(card.year, "\n".join(t for _, t in pages)):
+        card.year = None
+    return card
+
+
+def _only_render_date(year: int, text: str) -> bool:
+    """True when the year appears only inside today's date — an automatic date field (slide footer) that the
+    PDF conversion filled in with the conversion day, not the engagement year."""
+    today = dt.date.today()
+    if year != today.year:
+        return False
+    stamps = [today.strftime(f) for f in ("%B %d, %Y", "%B %-d, %Y", "%d %B %Y", "%-d %B %Y", "%d/%m/%Y", "%m/%d/%Y",
+                                          "%d-%m-%Y", "%Y-%m-%d", "%d.%m.%Y", "%b %d, %Y", "%d %b %Y")]
+    rest = text
+    for st in stamps:
+        rest = rest.replace(st, "")
+    return str(year) not in rest and len(rest) < len(text)
 
 
 def department_ids(session, names: list[str]) -> list[uuid.UUID]:

@@ -104,4 +104,5 @@
 .segmented { margin: 0; }
 @media (max-width: 900px) { .elig-top { grid-template-columns: 1fr; } }
 .table td .crit-threshold strong { display: inline; margin: 0; }
-.date-other-text { max-width: calc(var(--size-search-min) * 2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.date-other-text { max-width: min(calc(var(--size-search-min) * 2), 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.date-other { max-width: 100%; min-width: 0; }

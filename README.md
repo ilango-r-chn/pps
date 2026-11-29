@@ -64,6 +64,22 @@ profile, the model per purpose, whether any data leaves the network, the embeddi
   cached in `../pps-data/hf` (the `DATA_DIR` folder). `python -m app.ai.check` interpretation: **FAIL** = the purpose can't serve requests;
   **WARN** = it responds, but the test answer looks wrong (a quality signal for the chosen model).
 
+### Walkthrough: switching models by configuration only (AC-10)
+
+1. **One purpose, locally:** `config/models.yaml` has an optional `llama31-8b-local` entry (`ollama pull llama3.1:8b`).
+   Set `overrides: { answer: llama31-8b-local }`, restart `api` and `worker-llm`
+   (`docker compose restart api worker-llm`), and check **Setup → AI models**: `answer` shows the override.
+   `docker compose exec api python -m app.ai.check` tests every purpose; an **Ask** in Search now answers with
+   Llama (the answer's model is shown). Set `overrides: {}` to go back. No code changes.
+2. **Production in the cloud, API models** (`cloud-api`): set `MODEL_PROFILE=cloud-api`, `ANTHROPIC_API_KEY` and
+   `VOYAGE_API_KEY` in `.env`, then `docker compose up -d`. Setup → AI models marks purposes whose data leaves the
+   network. Embedding moves to a new space (`voyage4-cloud`): the embed worker re-indexes everything in the
+   background and swaps the search aliases when done; search keeps working meanwhile.
+3. **Production in the cloud, own GPUs** (`cloud-gpu`): set `MODEL_PROFILE=cloud-gpu` and `VLLM_URL` (and
+   `VLLM_API_KEY`), plus `EMBED_URL` / `RERANK_URL` if you serve the GPU embedder and reranker; `docker compose up -d`.
+4. After any switch: run `python -m app.ai.check`; if the embedding model changed, re-check `QA_DUP_HIGH` /
+   `QA_DUP_LOW` (question duplicate thresholds) once the re-index finishes.
+
 ## Everyday commands
 
 ```bash
@@ -153,7 +169,7 @@ samples/           sample RFPs and case studies (git-ignored)
 | 7 | Setup + Q&A: common questions, departments, users; answering, manual + AI-suggested questions, duplicates, Word export | **Done** |
 | 8 | Case study library: zip batches, duplicates/versions, cards with practice departments, library + detail, archive | **Done** |
 | 9 | Case Studies tab: matching, coverage, rationale, map/dismiss, re-run | **Done** |
-| 10 | Hardening | |
+| 10 | Hardening: restart policies, stale-job clean-up, search-outage messages, progress for Q&A/matching, role (AC-11), model-switch (AC-10), search/KC (AC-7) and style (AC-12) checks. Laptop memory/performance tuning skipped: the laptop is for development and demos; production runs in the cloud | **Done** |
 
 ### Checking phase 1
 
@@ -242,6 +258,18 @@ Progress is under **Processing details → Extraction**: six steps, one per scre
 
 Memory: the API and `llm` worker load the query embedder in bfloat16 (`EMBED_ROLE=query`, `models.yaml`
 `query_dtype`), so search, extraction and indexing fit in Docker's 8 GB together.
+
+### Checking phase 10
+
+1. **Restarts:** quit and reopen Docker Desktop (or change its memory): every service comes back by itself
+   (`restart: unless-stopped`). Stale queued/running jobs replaced by newer runs are marked cancelled at API start.
+2. **Search outage:** `docker compose stop opensearch`. Search says it's temporarily unavailable; Overview, editing,
+   uploads and the library keep working; matching/suggestions fail with a plain message; the Q&A duplicate check
+   just shows no matches. `docker compose start opensearch`: queued index updates catch up by themselves.
+3. **Processing details** lists answering, suggestions and matching with progress, errors and retry.
+4. **Roles (AC-11):** switch between Asha (Bid Team), Vikram (Delivery) and Meera (Practice): actions outside the
+   role are hidden, and the API answers 403.
+5. **Model switch (AC-10):** see *Walkthrough: switching models by configuration only* above.
 
 ### Checking phase 9
 

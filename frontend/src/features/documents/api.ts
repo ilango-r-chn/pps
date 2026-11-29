@@ -25,6 +25,11 @@ export const EXTRACT_STEPS: [string, string, string][] = [
   ["extract_penalties", "penalties", "Extract Penalties"], ["extract_slas", "slas", "Extract SLAs"],
 ];
 
+/** Other proposal-level steps (spec §5.1): answering, suggestions (phase 7) and matching (phase 9). */
+export const PROPOSAL_STEPS: [string, string][] = [
+  ["answer_questions", "Answer Q&A questions"], ["suggest_questions", "Suggest questions (AI)"], ["match_case_studies", "Match case studies"],
+];
+
 const POLL_MS = 3000;
 const active = (jobs?: Job[]) => !!jobs?.some((j) => j.status === "queued" || j.status === "running");
 

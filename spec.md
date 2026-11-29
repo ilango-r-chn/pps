@@ -346,7 +346,7 @@ class CaseStudyCard(BaseModel):
     technologies: list[str]
     scope_summary: str                       # ≤ 120 words
     scale: dict[str, str] = {}               # e.g. {"users": "25,000", "servers": "1,200"}
-    team_size: int | None; duration_months: int | None; year: int | None
+    team_size: int | None; duration_months: int | None; year: int | None   # year: a year that appears only as today's date (an automatic footer date filled in at conversion) is dropped
     outcomes: list[str]
     multiple_case_studies_detected: bool = False
 ```

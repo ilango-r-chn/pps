@@ -24,7 +24,9 @@ export function ScopeScreen() {
       <RunBanner section="requirements" />
       <GroupCard group="summary" icon={<FileText />} title="Scope summary">
         <CitedField label="Summary" path="summary" group="summary" kind="textarea" />
-        {(d.industry || d.region) && <p><small className="muted">{[d.industry, d.region].filter(Boolean).join(" · ")}</small></p>}
+        {(d.industry || d.region) && (
+          <div className="vfield"><span className="vlabel">Industry · region</span><span className="vvalue">{[d.industry, d.region].filter(Boolean).join(" · ")}</span></div>
+        )}
       </GroupCard>
       <GroupCard group="items" icon={<ListChecks />} description="What the bidder must deliver" title="In scope">
         <ItemTable path="items" group="items" noun="scope item" columns={[

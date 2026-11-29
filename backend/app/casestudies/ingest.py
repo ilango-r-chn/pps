@@ -79,7 +79,7 @@ def unpack(batch_id: uuid.UUID) -> list[uuid.UUID]:
     if len(entries) > MAX_FILES:
         raise ValueError(f"The zip has {len(entries)} files; the limit is {MAX_FILES}.")
     to_process: list[uuid.UUID] = []
-    seen_hashes: dict[str, uuid.UUID] = {}
+    seen_hashes: dict[str, str] = {}                 # content hash → path of the first file with it
     with session_scope() as s:
         for info in entries:
             name = info.filename.replace("\\", "/")
@@ -110,9 +110,9 @@ def unpack(batch_id: uuid.UUID) -> list[uuid.UUID]:
                 row.status, row.case_study_id, row.error = "duplicate", same.id, f"Same content as “{same.title}”"
                 continue
             if digest in seen_hashes:
-                row.status, row.error = "duplicate", "Same content as another file in this zip"
+                row.status, row.error = "duplicate", f"Same content as “{seen_hashes[digest]}” in this zip"
                 continue
-            seen_hashes[digest] = row.id
+            seen_hashes[digest] = name
             namesake = s.scalar(select(CaseStudy).where(func.lower(CaseStudy.filename) == filename.lower(),
                                                         CaseStudy.status.in_(("active", "review"))))
             if namesake is not None:

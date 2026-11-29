@@ -25,6 +25,16 @@ models:
     structured_output: json_schema # Ollama `format` with the JSON schema
     external: false
 
+  llama31-8b-local:                # alternative local model (e.g. to compare answers); not in any profile by default
+    provider: ollama
+    model: ollama_chat/llama3.1:8b
+    context_window: 16384
+    max_output_tokens: 2048
+    temperature: 0.1
+    max_concurrency: 1
+    structured_output: json_schema
+    external: false
+
   qwen3-8b-local:                  # 16–24 GB laptops (ai-models.md §4); ~7.6 GB in Ollama at 16K context
     provider: ollama
     model: ollama_chat/qwen3:8b
@@ -129,4 +139,4 @@ profiles:
     embed: voyage4-cloud
     rerank: voyage-rerank
 
-overrides: {}                      # e.g. { answer: claude-sonnet } to mix profiles
+overrides: {}                      # e.g. { answer: claude-sonnet } or { answer: llama31-8b-local } to mix profiles

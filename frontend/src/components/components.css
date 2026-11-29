@@ -66,6 +66,13 @@
 .card-desc { margin: var(--space-half) 0 0; font-size: var(--font-size-meta); line-height: var(--line-height-meta); color: var(--color-text-muted); }
 .card-actions { flex: none; align-self: center; }
 .card-body { padding: var(--space-3) var(--space-4); container-type: inline-size; }
+.card { container-type: inline-size; container-name: card; }
+/* Narrow cards (phones, side columns): actions drop below the title instead of squeezing it. */
+@container card (max-width: 520px) { /* style-lint-allow */
+  .card-head { flex-wrap: wrap; }
+  .card-heading { flex-basis: calc(100% - var(--size-card-icon) - var(--space-3)); }
+  .card-actions { width: 100%; flex-wrap: wrap; }
+}
 .card-flush > .card-body { padding: 0; }
 .card-body > :first-child { margin-top: 0; }
 .card-body > :last-child { margin-bottom: 0; }

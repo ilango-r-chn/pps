@@ -42,7 +42,9 @@ def match_case_studies(proposal_id: str) -> None:
 
     try:
         msg, error = run_matching(pid, run_id, progress), None
-    except (AIUnavailable, SearchUnavailable, RuntimeError) as exc:
+    except SearchUnavailable:
+        msg, error = None, SearchUnavailable.USER_MESSAGE
+    except (AIUnavailable, RuntimeError) as exc:
         msg, error = None, str(exc)[:500]
     except Exception as exc:
         log.exception("match.failed", proposal_id=proposal_id)

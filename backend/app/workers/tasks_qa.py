@@ -54,7 +54,9 @@ def answer_questions(proposal_id: str) -> None:
                                          f"Question {done + failed + 1} of {total}: {text[:60]}")
         try:
             result, error = answer_question(pid, text, guidance), None
-        except (AIUnavailable, SearchUnavailable, StructuredOutputError) as exc:
+        except SearchUnavailable:
+            result, error = None, SearchUnavailable.USER_MESSAGE
+        except (AIUnavailable, StructuredOutputError) as exc:
             result, error = None, str(exc)[:500]
         except Exception as exc:  # recorded on the question; the next one still runs
             log.exception("qa.answer_failed", question_id=str(qid))
@@ -113,10 +115,11 @@ def suggest_questions(proposal_id: str) -> None:
     try:
         kept, dup = suggest(pid, uuid.uuid4(), progress)
     except (AIUnavailable, SearchUnavailable, StructuredOutputError, RuntimeError) as exc:
+        message = SearchUnavailable.USER_MESSAGE if isinstance(exc, SearchUnavailable) else str(exc)[:500]
         with session_scope() as s:
             j = s.get(Job, job_id)
             if j is not None:
-                job_service.mark_failed(s, j, str(exc)[:500])
+                job_service.mark_failed(s, j, message)
         return
     with session_scope() as s:
         j = s.get(Job, job_id)
