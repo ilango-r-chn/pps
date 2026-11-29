@@ -14,6 +14,7 @@ from app.extraction.run import run_section
 from app.logs import get_logger
 from app.services import extraction as extraction_service
 from app.services import jobs as job_service
+from app.services import matching as matching_service
 from app.services import proposals as proposal_service
 from app.workers.celery_app import celery_app
 
@@ -61,3 +62,9 @@ def extract_proposal(proposal_id: str) -> None:
             _update(job_id, lambda s, j: job_service.mark_failed(s, j, result.message))
         else:
             _update(job_id, lambda s, j: job_service.mark_done(s, j, result.message))
+        if section == "requirements":
+            # New scope items: match the case study library against them (spec §5.1 match_case_studies).
+            with session_scope() as s:
+                queued = matching_service.queue_run(s, pid, None, auto=True) is not None
+            if queued:
+                celery_app.send_task("llm.match_case_studies", args=[proposal_id])

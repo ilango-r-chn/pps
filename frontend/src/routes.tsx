@@ -12,7 +12,8 @@ import { RolesScreen } from "./features/extracted/RolesScreen";
 import { TimelinesScreen } from "./features/extracted/TimelinesScreen";
 import { EligibilityScreen } from "./features/extracted/EligibilityScreen";
 import { PenaltiesScreen, PricingScreen, ScopeScreen, SlasScreen } from "./features/extracted/SectionScreens";
-import { ProposalWorkspace, WorkspaceTabPlaceholder } from "./features/proposals/ProposalWorkspace";
+import { ProposalWorkspace } from "./features/proposals/ProposalWorkspace";
+import { CaseStudiesScreen } from "./features/matching/CaseStudiesScreen";
 import { QaScreen } from "./features/qa/QaScreen";
 import { GlobalSearchPage } from "./features/search/GlobalSearchPage";
 import { KeyConsiderationsPage } from "./features/search/KeyConsiderationsPage";
@@ -20,7 +21,6 @@ import { ProposalSearchPage } from "./features/search/ProposalSearchPage";
 import { SetupPage } from "./features/setup/SetupPage";
 import { AppShell } from "./layout/AppShell";
 
-const tabs = ["case-studies"] as const;
 
 export const router = createBrowserRouter([
   {
@@ -33,9 +33,9 @@ export const router = createBrowserRouter([
         element: <ProposalWorkspace />,
         children: [
           { index: true, element: <Navigate to="overview" replace /> },
-          ...tabs.map((t) => ({ path: t, element: <WorkspaceTabPlaceholder tab={t} /> })),
           { path: "overview", element: <OverviewScreen /> },
           { path: "qa", element: <QaScreen /> },
+          { path: "case-studies", element: <CaseStudiesScreen /> },
           { path: "key-considerations", element: <KeyConsiderationsPage /> },
           { path: "evaluation", element: <EvaluationScreen /> },
           { path: "timelines", element: <TimelinesScreen /> },

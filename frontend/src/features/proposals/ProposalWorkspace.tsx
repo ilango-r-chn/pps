@@ -1,14 +1,14 @@
-import { Activity, FileText, RefreshCw } from "lucide-react";
+import { Activity, RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { Link, Outlet, useOutletContext, useParams } from "react-router";
+import { Link, Outlet, useParams } from "react-router";
 
 import { Can } from "../../auth/AuthContext";
-import { Button, Card, EmptyState, Loading, Notice, StatusBadge } from "../../components";
+import { Button, Loading, Notice, StatusBadge } from "../../components";
 import { TopBarActions } from "../../layout/AppShell";
 import { useDocuments, useProposalJobs } from "../documents/api";
 import { ProcessingDetails } from "../documents/ProcessingDetails";
 import { ReprocessDialog } from "./ReprocessDialog";
-import { useProposal, type Proposal } from "./api";
+import { useProposal } from "./api";
 
 export function ProposalWorkspace() {
   const { proposalId = "" } = useParams();
@@ -44,20 +44,5 @@ export function ProposalWorkspace() {
       <ProcessingDetails proposalId={p.id} open={details} onOpenChange={setDetails} />
       <ReprocessDialog proposalId={p.id} open={reprocess} onOpenChange={setReprocess} />
     </>
-  );
-}
-
-const PHASE: Record<string, string> = {
-  "case-studies": "Case study matching arrives in phase 9.",
-};
-
-export function WorkspaceTabPlaceholder({ tab }: { tab: keyof typeof PHASE }) {
-  const p = useOutletContext<Proposal>();
-  return (
-    <Card>
-      <EmptyState icon={<FileText />} title="Not built yet">
-        {PHASE[tab]} Proposal “{p.name}” is saved and ready for documents.
-      </EmptyState>
-    </Card>
   );
 }

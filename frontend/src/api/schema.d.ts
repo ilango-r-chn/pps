@@ -747,6 +747,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/case-studies/{case_study_id}/rebuild-card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rebuild Card
+         * @description Re-run the AI card (e.g. after improving the model); Practice edits and departments they chose are kept.
+         */
+        post: operations["rebuild_card_api_v1_case_studies__case_study_id__rebuild_card_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/case-studies/{case_study_id}/pages": {
         parameters: {
             query?: never;
@@ -796,6 +816,57 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/matches/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run */
+        post: operations["run_api_v1_proposals__proposal_id__matches_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Matches */
+        get: operations["matches_api_v1_proposals__proposal_id__matches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/matches/{match_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["update_api_v1_matches__match_id__patch"];
         trace?: never;
     };
     "/api/v1/proposals/{proposal_id}/overview": {
@@ -1784,7 +1855,7 @@ export interface components {
             client_confidential: boolean;
             /**
              * Industry
-             * @description Client industry, e.g. Public sector, Banking, Healthcare
+             * @description Client industry, e.g. Public sector, Banking, Healthcare, derived from the client
              */
             industry?: string | null;
             /**
@@ -2541,6 +2612,20 @@ export interface components {
              */
             description?: string | null;
         };
+        /** EvidenceOut */
+        EvidenceOut: {
+            /**
+             * Chunk Id
+             * Format: uuid
+             */
+            chunk_id: string;
+            /** Page */
+            page: number | null;
+            /** Element Type */
+            element_type?: string | null;
+            /** Snippet */
+            snippet: string;
+        };
         /** ExtractOut */
         ExtractOut: {
             /** Sections Queued */
@@ -2830,6 +2915,91 @@ export interface components {
             certifications: string[];
             /** Phase */
             phase?: ("implementation" | "om" | "both") | null;
+        };
+        /** MatchOut */
+        MatchOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Case Study Id
+             * Format: uuid
+             */
+            case_study_id: string;
+            /** Title */
+            title: string;
+            /** Filename */
+            filename: string;
+            /** Client Display Name */
+            client_display_name: string | null;
+            /** Client Confidential */
+            client_confidential: boolean;
+            /** Industry */
+            industry: string | null;
+            /** Country */
+            country: string | null;
+            /** Region */
+            region: string | null;
+            /** Year */
+            year: number | null;
+            /**
+             * Technologies
+             * @default []
+             */
+            technologies: string[];
+            /**
+             * Departments
+             * @default []
+             */
+            departments: components["schemas"]["DeptRef"][];
+            /** Score */
+            score: number;
+            /** Coverage */
+            coverage: number;
+            /** Strength */
+            strength: number;
+            /** Metadata Boost */
+            metadata_boost: number;
+            /** Requirements */
+            requirements: components["schemas"]["RequirementMatchOut"][];
+            /** Rationale */
+            rationale: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "suggested" | "mapped" | "dismissed";
+            /** Mapped Requirement Keys */
+            mapped_requirement_keys: string[];
+            /** Status By */
+            status_by: string | null;
+            /** Status By Name */
+            status_by_name?: string | null;
+            /** Is New */
+            is_new: boolean;
+        };
+        /** MatchUpdate */
+        MatchUpdate: {
+            /** Status */
+            status?: ("suggested" | "mapped" | "dismissed") | null;
+            /** Mapped Requirement Keys */
+            mapped_requirement_keys?: string[] | null;
+        };
+        /** MatchesOut */
+        MatchesOut: {
+            run: components["schemas"]["RunOut"] | null;
+            /** Matched At */
+            matched_at: string | null;
+            /** Threshold */
+            threshold: number;
+            /** Requirements */
+            requirements: components["schemas"]["RequirementOut"][];
+            /** Matches */
+            matches: components["schemas"]["MatchOut"][];
+            /** Library Size */
+            library_size: number;
         };
         /** MeOut */
         MeOut: {
@@ -3599,6 +3769,35 @@ export interface components {
              */
             technologies: string[];
         };
+        /** RequirementMatchOut */
+        RequirementMatchOut: {
+            /** Requirement Key */
+            requirement_key: string;
+            /** Requirement Text */
+            requirement_text: string;
+            /** Score */
+            score: number;
+            /** Covered */
+            covered: boolean;
+            /**
+             * Evidence
+             * @default []
+             */
+            evidence: components["schemas"]["EvidenceOut"][];
+        };
+        /** RequirementOut */
+        RequirementOut: {
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+            /** Must Have */
+            must_have: boolean;
+            /** Covering */
+            covering: number;
+            /** Best */
+            best: number;
+        };
         /** Requirements */
         Requirements: {
             /** @description Scope summary, ≤ 120 words */
@@ -3658,6 +3857,32 @@ export interface components {
          * @enum {string}
          */
         Role: "bid_team" | "delivery" | "practice";
+        /** RunOut */
+        RunOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "done" | "failed";
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Error */
+            error?: string | null;
+            /**
+             * Progress
+             * @default 0
+             */
+            progress: number;
+            /** Message */
+            message?: string | null;
+        };
         /** RunStateOut */
         RunStateOut: {
             /**
@@ -5864,6 +6089,39 @@ export interface operations {
             };
         };
     };
+    rebuild_card_api_v1_case_studies__case_study_id__rebuild_card_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                case_study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     page_text_api_v1_case_studies__case_study_id__pages_get: {
         parameters: {
             query?: never;
@@ -5949,6 +6207,109 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_api_v1_proposals__proposal_id__matches_run_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    matches_api_v1_proposals__proposal_id__matches_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_api_v1_matches__match_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchesOut"];
+                };
             };
             /** @description Validation Error */
             422: {

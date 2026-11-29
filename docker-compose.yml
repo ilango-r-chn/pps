@@ -43,6 +43,7 @@ services:
 
   opensearch:
     image: opensearchproject/opensearch:3
+    restart: unless-stopped        # come back after a memory kill (Docker's 8 GB is shared with the model workers)
     environment:
       - discovery.type=single-node
       - bootstrap.memory_lock=true

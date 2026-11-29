@@ -152,7 +152,7 @@ samples/           sample RFPs and case studies (git-ignored)
 | 6 | Extracted screens: Overview, Scope, Eligibility, Pricing, Penalties, SLAs | **Done** |
 | 7 | Setup + Q&A: common questions, departments, users; answering, manual + AI-suggested questions, duplicates, Word export | **Done** |
 | 8 | Case study library: zip batches, duplicates/versions, cards with practice departments, library + detail, archive | **Done** |
-| 9 | Case Studies tab (matching) | |
+| 9 | Case Studies tab: matching, coverage, rationale, map/dismiss, re-run | **Done** |
 | 10 | Hardening | |
 
 ### Checking phase 1
@@ -242,6 +242,18 @@ Progress is under **Processing details → Extraction**: six steps, one per scre
 
 Memory: the API and `llm` worker load the query embedder in bfloat16 (`EMBED_ROLE=query`, `models.yaml`
 `query_dtype`), so search, extraction and indexing fit in Docker's 8 GB together.
+
+### Checking phase 9
+
+1. With active case studies in the library and a proposal whose Scope has in-scope items, open **Case Studies**.
+   Matching runs automatically after scope extraction; **Re-run matching** runs it again (~1–3 min on the laptop:
+   one search + rerank per requirement, then a rationale for the top 10).
+2. Left: each requirement shows how many case studies cover it; click one to filter. Toggle **Must-have** (Bid Team
+   / Delivery) and re-run: must-haves count double in coverage.
+3. Right: ranked case studies with relevance, coverage chips, evidence snippets (the **CS · p. n** chip opens the
+   case study PDF) and the rationale. **Map** one (optionally to requirements), **Dismiss** another, then
+   **Re-run matching**: both states persist, and case studies new since the last run show **New** (AC-9).
+4. Archive a case study in the Library and re-run: it no longer appears.
 
 ### Checking phase 8
 
