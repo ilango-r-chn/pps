@@ -130,6 +130,7 @@
   --size-icon: 16px;
   --size-icon-lg: 28px;
   --size-card-icon: 28px;     /* card header icon tile (D19) */
+  --size-avatar: 36px;        /* initials tile in list rows (D19) */
   --size-meter: 8px;          /* progress meter height (D19) */
   --size-tracker: 22px;       /* tracker block height (D19) */
   --size-control-height: 30px;   /* D17 [36px] */
@@ -170,6 +171,8 @@
   --color-date-row-strong: var(--color-tint-50);    /* row highlight for the submission deadline */
   --color-chart-implementation: var(--color-brand-500);
   --color-chart-om: var(--color-slate-450);
+  --color-chart-phase: color-mix(in srgb, var(--color-brand-500) 45%, var(--color-white));   /* implementation phases */
+  --color-chart-om-phase: color-mix(in srgb, var(--color-slate-450) 45%, var(--color-white));
   --color-chart-milestone: var(--color-action-600);
   --color-chart-grid: var(--color-divider);
   --color-chart-today: var(--color-warning-400);

@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.ai.errors import AIError
 from app.ai.gateway import gateway
 from app.ai.prompts import render
-from app.auth.identity import User, load_users
+from app.auth.identity import User, user_names
 from app.auth.permissions import Permission
 from app.db.models import KC_CATEGORY, KeyConsideration, Proposal, ProposalDocument
 from app.errors import ApiError, Forbidden, NotFound
@@ -87,15 +87,14 @@ def delete(session: Session, kc_id: uuid.UUID, user: User) -> None:
 def to_out(session: Session, kcs: Sequence[KeyConsideration], user: User) -> list[KeyConsiderationOut]:
     stored = {kc.id: [Citation.model_validate(c) for c in (kc.citations or [])] for kc in kcs}
     docs = doc_infos(session, {c.document_id for cs in stored.values() for c in cs})
-    users = load_users()
+    names = user_names(session)
     out = []
     for kc in kcs:
         cites = [c for c in (citation_out(c, docs) for c in stored[kc.id]) if c is not None]
-        author = users.get(kc.created_by)
         out.append(KeyConsiderationOut(
             id=kc.id, created_at=kc.created_at, updated_at=kc.updated_at, proposal_id=kc.proposal_id, title=kc.title,
             query=kc.query, answer=kc.answer, citations=cites, category=kc.category, note=kc.note, source=kc.source,
-            created_by=kc.created_by, created_by_name=author.name if author else kc.created_by,
+            created_by=kc.created_by, created_by_name=names.get(kc.created_by, kc.created_by),
             can_edit=can_edit(kc, user)))
     return out
 

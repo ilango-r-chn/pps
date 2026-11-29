@@ -20,7 +20,7 @@ ollama pull qwen3:8b                     # laptop LLM (see "Choosing the laptop 
 docker compose up --build -d             # db, opensearch, valkey, api, workers, beat, frontend
 docker compose exec api alembic upgrade head          # also runs automatically when the api starts
 docker compose exec api python -m app.search.setup    # also runs automatically when the api starts
-docker compose exec api python -m app.seed            # users, service categories, starter common questions (also retires removed ones)
+docker compose exec api python -m app.seed            # starter departments, users, common questions (also retires removed ones)
 docker compose exec api python -m app.ai.prefetch     # download Docling + embedding + rerank models (~3.5 GB, once)
 docker compose exec api python -m app.ai.check        # verify every AI purpose responds
 ```
@@ -110,7 +110,7 @@ http://localhost:5173/dev/styleguide.
 
 ## Users and roles (dev)
 
-There is no login in this phase. Users come from `config/users.yaml` and are chosen with the **Switch user**
+There is no login in this phase. Users are managed in **Setup › Users** (seeded from `config/users.yaml`) and are chosen with the **Switch user**
 control in the header, which sends `X-User-Id` on every request. The API enforces the permission matrix in
 `backend/app/auth/permissions.py` (spec §2.2); the UI hides actions the user can't perform.
 
@@ -160,7 +160,7 @@ samples/           sample RFPs and case studies (git-ignored)
 1. `docker compose up -d` and open http://localhost:5173.
 2. **Switching users changes visible actions:** as Asha (Bid Team) the Proposals page shows **New proposal** and
    Setup → Common questions shows **Add common question**; as Vikram (Delivery) neither appears; as Meera
-   (Practice) Setup → Service categories and the Library show their Practice-only actions. The API rejects the
+   (Bid Team) Setup → Departments and Users show their edit actions; (Practice) the Library shows its Practice-only actions. The API rejects the
    same actions: `curl -X POST -H 'X-User-Id: u-vikram' -H 'content-type: application/json' -d '{"name":"x"}' localhost:8000/api/v1/proposals` → 403.
 3. **A dummy job shows progress:** Developer tools → **Run dummy job**; the progress bar advances every 3 s to Done.
 4. **OpenSearch indexes and aliases exist:** `curl localhost:9200/_cat/aliases?v` lists `rfpw-chunks` and
@@ -222,7 +222,7 @@ Progress is under **Processing details → Extraction**: six steps, one per scre
 333-page sample on `qwen3:8b` (21 focused model calls of 10–160 s each; output length is the bottleneck).
 
 1. **Overview**: client, technical score card (total, cut-off, estimated), submission mode and POC/demo, EMD and
-   performance guarantee, key dates (each once, colour-coded, List/Chart), roles and service categories, each with
+   performance guarantee, key dates (each once, colour-coded, List/Chart), departments and team, each with
    citation chips; *Not found in RFP* where the RFP is silent (AC-1, AC-2). **Evaluation**: method, weightage,
    criteria; enter estimated marks → **Save estimates** updates the score on both screens. **Timelines**:
    chart of contract periods and milestones (per T-anchor) or the milestones list, plus implementation and O&M
@@ -238,7 +238,7 @@ Progress is under **Processing details → Extraction**: six steps, one per scre
    "n deleted".
 4. Upload an addendum that changes the submission deadline → after re-extraction the key date shows the new
    value with the original struck through as superseded (AC-3).
-5. Proposals list shows the service categories from the Overview and filters by them.
+5. On the Overview, **Assign** (Bid Team) departments and people; the Proposals list shows them and filters by department. Setup › Departments and Setup › Users manage the lists.
 
 Memory: the API and `llm` worker load the query embedder in bfloat16 (`EMBED_ROLE=query`, `models.yaml`
 `query_dtype`), so search, extraction and indexing fit in Docker's 8 GB together.

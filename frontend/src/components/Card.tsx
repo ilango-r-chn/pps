@@ -27,12 +27,24 @@ export function Card({ title, titleLevel = 2, icon, description, actions, childr
   );
 }
 
-export function MetricCard({ value, label, sub }: { value: ReactNode; label: string; sub?: string }) {
-  return (
-    <div className="card metric-card">
-      <small>{label}</small>
+export type MetricTone = "info" | "success" | "warning" | "danger" | "neutral";
+
+/** Metric tile (P-Metrics, D19): coloured icon tile, label, big number, sub line. With `onClick` it is a toggle
+ *  (e.g. filter a list by this status); `active` shows it pressed. */
+export function MetricCard({ value, label, sub, icon, tone = "info", onClick, active }: {
+  value: ReactNode; label: string; sub?: ReactNode; icon?: ReactNode; tone?: MetricTone; onClick?: () => void; active?: boolean;
+}) {
+  const body = (
+    <>
+      <div className="metric-top">
+        <small>{label}</small>
+        {icon && <span className={`metric-icon tone-${tone}`} aria-hidden>{icon}</span>}
+      </div>
       <div className="metric-num">{value}</div>
       {sub && <small>{sub}</small>}
-    </div>
+    </>
   );
+  return onClick ? (
+    <button type="button" className={clsx("card metric-card is-button", active && "is-active")} aria-pressed={!!active} onClick={onClick}>{body}</button>
+  ) : <div className="card metric-card">{body}</div>;
 }

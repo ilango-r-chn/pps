@@ -15,7 +15,7 @@ class Role(StrEnum):
 
 class Permission(StrEnum):
     VIEW = "view"                                        # proposals, all tabs, documents, search
-    PROPOSAL_MANAGE = "proposal.manage"                  # create/archive; upload/remove/re-classify; reprocess
+    PROPOSAL_MANAGE = "proposal.manage"                  # create/archive; upload/remove/re-classify; reprocess; assign departments
     OVERVIEW_EDIT_COMMERCIAL = "overview.edit_commercial"  # client, key dates, submission, POC/demo, bid security, evaluation, score estimates
     OVERVIEW_EDIT_DELIVERY = "overview.edit_delivery"    # timelines, milestones, roles
     PRICING_EDIT = "pricing.edit"                        # edit/confirm Pricing; export pricing
@@ -30,7 +30,8 @@ class Permission(StrEnum):
     KC_ADD = "kc.add"                                    # add; edit/delete own
     KC_MANAGE_ANY = "kc.manage_any"
     SETUP_COMMON_QUESTIONS = "setup.common_questions"
-    SETUP_SERVICE_CATEGORIES = "setup.service_categories"
+    SETUP_DEPARTMENTS = "setup.departments"            # practice and delivery departments
+    SETUP_USERS = "setup.users"                        # users: name, email, department, role
     LIBRARY_MANAGE = "library.manage"                    # upload, edit cards, archive, resolve versions
     LIBRARY_VIEW = "library.view"
     AI_MODELS_VIEW = "ai_models.view"
@@ -57,7 +58,8 @@ MATRIX: dict[Permission, frozenset[Role]] = {
     Permission.KC_ADD: _ALL,
     Permission.KC_MANAGE_ANY: frozenset({B}),
     Permission.SETUP_COMMON_QUESTIONS: frozenset({B}),
-    Permission.SETUP_SERVICE_CATEGORIES: frozenset({P}),
+    Permission.SETUP_DEPARTMENTS: frozenset({B}),
+    Permission.SETUP_USERS: frozenset({B}),
     Permission.LIBRARY_MANAGE: frozenset({P}),
     Permission.LIBRARY_VIEW: _ALL,
     Permission.AI_MODELS_VIEW: _ALL,
@@ -79,7 +81,6 @@ OVERVIEW_GROUP_PERMISSION: dict[str, Permission] = {
     "bid_security": Permission.OVERVIEW_EDIT_COMMERCIAL,
     "evaluation": Permission.OVERVIEW_EDIT_COMMERCIAL,
     "poc_demo": Permission.OVERVIEW_EDIT_COMMERCIAL,
-    "service_categories": Permission.OVERVIEW_EDIT_COMMERCIAL,
     "implementation_timeline": Permission.OVERVIEW_EDIT_DELIVERY,
     "om_timeline": Permission.OVERVIEW_EDIT_DELIVERY,
     "milestones": Permission.OVERVIEW_EDIT_DELIVERY,

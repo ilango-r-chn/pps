@@ -61,7 +61,7 @@ An RFP usually arrives as several documents: the main RFP, annexures, pricing/co
 - **FR-3** No OCR. If a document has little or no extractable text, it is marked "Text not extractable (possibly scanned)" and the rest of the proposal continues processing.
 - **FR-4** Processing runs in the background. Each processing step shows its status (queued, running, done, failed), and users can keep working meanwhile.
 - **FR-5** Adding, removing or re-classifying a document re-runs only the affected steps. User edits are preserved.
-- **FR-6** The proposals list can be filtered by status, client, service category and submission date, and sorted by submission deadline.
+- **FR-6** The proposals list can be filtered by status, client, assigned department and submission date, and sorted by submission deadline.
 - **FR-7** Users can open any document in a built-in viewer, jump to a page and see cited text highlighted.
 
 ### 5.2 Overview tab
@@ -73,7 +73,7 @@ An RFP usually arrives as several documents: the main RFP, annexures, pricing/co
   - **Technical score card:** total score, cut-off score and the team's estimated score (detail on the Evaluation screen, FR-8a).
   - **Key dates:** issue date, clarification/pre-bid query deadline, pre-bid meeting, submission deadline, technical presentation, commercial bid opening, bid validity, expected award, contract start, and any other dated events. Each date appears once, colour-coded by importance with the submission deadline most prominent, as a list or a chart.
   - **Mandatory roles** (key personnel and minimum team): role title, count, mandatory or optional, deployment (onsite/offsite), minimum experience, qualifications, certifications, phase.
-  - **Service categories** (from the service category list in Setup). The scope summary is on the Scope screen (§5.4).
+  - **Departments and team:** the Bid Team assigns one or more departments (practice and/or delivery) and, for each, people from that department. Informational for now. The AI no longer classifies proposals into service categories. The scope summary is on the Scope screen (§5.4).
 - **FR-8a** **Evaluation** screen: method (e.g. QCBS, L1, QBS), technical and commercial weightage, total technical marks, minimum qualifying (cut-off) technical score, and the technical evaluation criteria with their maximum marks. Users with evaluation edit rights enter estimated marks per criterion; the estimated score (and its weighted contribution) is calculated and compared with the cut-off once every criterion is estimated.
 - **FR-8b** **Timelines** screen: implementation timeline (total duration, start trigger, phases with durations), O&M timeline (duration, start trigger, extension options) and milestones (name, phase, due date or relative due time, deliverables), with a graphical view: contract periods as bars and milestones on a month axis per anchor (T0, T1…), relative anchors resolved where the RFP defines them.
 - **FR-8c** Service delivery locations and remote/offshore delivery are answered as Q&A common questions (§5.5), not extracted on a screen.
@@ -95,7 +95,7 @@ An RFP usually arrives as several documents: the main RFP, annexures, pricing/co
 
 ### 5.4 Scope screen
 
-- **FR-57** Shows a **scope summary** (≤ 120 words), the **in-scope items** (the scope requirements: one self-contained item each, with service category, technologies and a must-have flag) and the **out-of-scope items / exclusions** stated in the RFP.
+- **FR-57** Shows a **scope summary** (≤ 120 words), the **in-scope items** (the scope requirements: one self-contained item each, with technologies and a must-have flag) and the **out-of-scope items / exclusions** stated in the RFP.
 - **FR-58** Bid Team and Delivery can edit, add and remove items and mark items as must-have. The in-scope items are the same list used for case-study matching (§5.12); edits made here are what matching uses.
 
 ### 5.5 Eligibility screen
@@ -129,7 +129,8 @@ An RFP usually arrives as several documents: the main RFP, annexures, pricing/co
 - **FR-27** **Common questions** (Bid Team): create, edit, reorder, deactivate. Fields: question text, category, owner role, answer guidance (e.g. "answer in one line", "list all locations"). The starter set (spec §8.3) includes "Is data migration in scope? If so, summarise the migration scope."
 - **FR-28** Adding a common question runs the same similarity check as FR-22.
 - **FR-29** Changes apply to new proposals. For an existing proposal, "Sync common questions" adds questions that are missing; it never removes answered questions.
-- **FR-30** **Service categories** (Practice): maintain the list used to classify RFP scope and case studies, seeded with the categories in §2 and common sub-categories.
+- **FR-30** **Departments** (Bid Team): maintained by hand in Setup, each of type **Practice** (seeded: Pre-Sales, Infrastructure Management Services, Digital Apps, AI, Data Engineering, Cloud, Integration) or **Delivery** (seeded: India, APAC, EMEA, US). Add, rename, deactivate; delete only when unused.
+- **FR-30a** **Users** (Bid Team): name, email, one department and one role (Bid Team, Delivery or Practice), active/inactive; they replace the dev users file, which only seeds the first users.
 - **FR-31** **AI models** (all roles, read-only): show the active model profile and the model used for each AI purpose.
 - **FR-32** Users and their roles are read from a config file in this phase; user management UI comes with SSO.
 

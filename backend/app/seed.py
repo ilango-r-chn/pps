@@ -1,6 +1,7 @@
-"""`python -m app.seed`: validate dev users, load service categories and starter common questions.
+"""`python -m app.seed`: load starter departments, users and common questions.
 
-Idempotent: categories match on (name, parent); common questions match on text.
+Idempotent: departments match on (type, name), users on id (existing ones are never changed), common questions
+on text.
 New common questions are queued for the questions index through the outbox. Questions listed under `retired:`
 are deleted (and dropped from the index), or deactivated if a proposal already uses them.
 """
@@ -10,8 +11,7 @@ from pathlib import Path
 import yaml
 from sqlalchemy import func, select
 
-from app.auth.identity import load_users
-from app.db.models import CommonQuestion, ProposalQuestion, ServiceCategory
+from app.db.models import AppUser, CommonQuestion, Department, ProposalQuestion
 from app.db.session import session_scope
 from app.search import outbox
 from app.search.spaces import ensure_active_space
@@ -20,23 +20,34 @@ from app.settings import get_settings
 SEED_USER = "system"
 
 
-def seed_categories(session, path: Path) -> int:
+def seed_departments(session, path: Path) -> int:
+    """Add starter departments that don't exist yet (matched on type + name)."""
     data = yaml.safe_load(path.read_text()) or {}
     added = 0
-    for i, cat in enumerate(data.get("categories", [])):
-        parent = session.scalar(select(ServiceCategory).where(
-            ServiceCategory.name == cat["name"], ServiceCategory.parent_id.is_(None)))
-        if parent is None:
-            parent = ServiceCategory(name=cat["name"], sort_order=i * 100, description=cat.get("description"))
-            session.add(parent)
-            session.flush()
-            added += 1
-        for j, child in enumerate(cat.get("children", [])):
-            exists = session.scalar(select(ServiceCategory.id).where(
-                ServiceCategory.name == child, ServiceCategory.parent_id == parent.id))
+    for type_ in ("practice", "delivery"):
+        for i, name in enumerate(data.get(type_, [])):
+            exists = session.scalar(select(Department.id).where(Department.type == type_, Department.name == name))
             if exists is None:
-                session.add(ServiceCategory(name=child, parent_id=parent.id, sort_order=i * 100 + j + 1))
+                session.add(Department(name=name, type=type_, active=True, sort_order=i))
                 added += 1
+    session.flush()
+    return added
+
+
+def seed_users(session, path: Path) -> list[str]:
+    """Add starter users that don't exist yet (matched on id). Existing users are never changed."""
+    raw = yaml.safe_load(path.read_text()) or {}
+    depts = {d.name.casefold(): d.id for d in session.scalars(select(Department))}
+    added = []
+    for u in raw.get("users", []):
+        if session.get(AppUser, u["id"]) is not None:
+            continue
+        role = u.get("role") or (u.get("roles") or ["bid_team"])[0]
+        dept = depts.get(str(u.get("department") or "").casefold())
+        session.add(AppUser(id=u["id"], name=u["name"], email=u.get("email") or f"{u['id']}@example.com",
+                            role=role, department_id=dept, active=True))
+        added.append(f"{u['id']} ({role})")
+    session.flush()
     return added
 
 
@@ -85,16 +96,15 @@ def retire_common_questions(session, path: Path) -> tuple[int, int]:
 
 def main() -> None:
     settings = get_settings()
-    users = load_users()
-    print(f"users: {len(users)} from {settings.users_file} → " +
-          ", ".join(f"{u.id} ({'+'.join(u.roles)})" for u in users.values()))
     seed_dir = Path(settings.seed_dir)
     with session_scope() as session:
         ensure_active_space(session)
-        c = seed_categories(session, seed_dir / "service_categories.yaml")
+        d = seed_departments(session, seed_dir / "departments.yaml")
+        users = seed_users(session, Path(settings.users_file))
         rd, rx = retire_common_questions(session, seed_dir / "common_questions.yaml")
         q = seed_common_questions(session, seed_dir / "common_questions.yaml")
-    print(f"service categories added: {c}")
+    print(f"departments added: {d}")
+    print(f"users added: {', '.join(users) if users else 'none'} (from {settings.users_file})")
     print(f"common questions retired: {rd} deleted, {rx} deactivated")
     print(f"common questions added: {q} (queued for indexing)")
 

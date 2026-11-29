@@ -39,13 +39,13 @@ docker compose up --build                     # db, opensearch, valkey, api, wor
 docker compose exec api alembic upgrade head
 docker compose exec api python -m app.search.setup     # index templates, indexes, aliases, RRF pipeline (also runs on API start)
 docker compose exec api python -m app.search.rebuild   # only when needed: rebuild the search index from PostgreSQL
-docker compose exec api python -m app.seed    # users, service categories, starter common questions
+docker compose exec api python -m app.seed    # starter departments, users, common questions
 docker compose exec api python -m app.ai.check   # verify every AI purpose responds
 cd frontend && npm install && npm run gen:api && npm run dev
 ```
 
 ## Where things are
 - Model profiles and purposes: `config/models.yaml`
-- Dev users and roles: `config/users.yaml`
+- Users and departments: Setup › Users / Departments (database); `config/users.yaml` and `config/seed/departments.yaml` only seed them
 - Style guide and reference screens: `style-guide/style-guide.pdf` + `style-guide/reference-screens/` → `style-guide/STYLE_NOTES.md` → `frontend/src/styles/tokens.css` and `frontend/src/components/`
 - Prompts: `backend/app/ai/prompts/`

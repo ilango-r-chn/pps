@@ -21,7 +21,7 @@ export { STATUS, StatusBadge } from "./StatusBadge";
 export { Table } from "./Table";
 export { RouteTabs, Tabs } from "./Tabs";
 export { Timeline } from "./Timeline";
-export { TimeChart, monthTicks, type ChartGroup, type ChartRow, type ChartTone } from "./TimeChart";
+export { TimeChart, monthTicks, type ChartGroup, type ChartMarker, type ChartRow, type ChartTone } from "./TimeChart";
 export { ToastProvider, useToast } from "./Toast";
 export { Tooltip, TooltipProvider } from "./Tooltip";
 export { ValueField, type ValueStatus } from "./ValueField";

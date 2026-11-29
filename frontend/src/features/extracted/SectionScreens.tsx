@@ -29,12 +29,11 @@ export function ScopeScreen() {
       <GroupCard group="items" icon={<ListChecks />} description="What the bidder must deliver" title="In scope">
         <ItemTable path="items" group="items" noun="scope item" columns={[
           { label: "Scope item", render: (it) => <span className="cell-wrap">{String(it.text)}</span> },
-          { label: "Service category", render: (it) => (it.service_category ? <Badge tone="info">{String(it.service_category)}</Badge> : "—") },
           { label: "Technologies", render: (it) => fmt(it.technologies) },
           { label: "Must-have", render: (it) => (it.must_have ? <Badge tone="warning">Must-have</Badge> : "—") },
         ]} fields={[
           { name: "text", label: "Scope item (≤ 40 words)", type: "textarea", required: true },
-          { name: "service_category", label: "Service category" }, { name: "technologies", label: "Technologies", type: "list" },
+          { name: "technologies", label: "Technologies", type: "list" },
           { name: "must_have", label: "Must-have", type: "bool" },
         ]} empty="No scope items found. Add them here; case-study matching uses this list." />
         <p><small className="muted">These items drive case-study matching on the Case Studies screen.</small></p>

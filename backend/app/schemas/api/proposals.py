@@ -1,3 +1,4 @@
+import uuid
 from datetime import date
 from typing import Literal
 
@@ -26,4 +27,30 @@ class ProposalOut(Timestamps):
     submission_date: date | None
     status: ProposalStatus
     created_by: str
-    service_categories: list[str] = []
+    departments: list["ProposalDepartmentOut"] = []
+
+
+class PersonRef(BaseModel):
+    id: str
+    name: str
+
+
+class ProposalDepartmentOut(BaseModel):
+    """A department assigned to the proposal, with the people from it (informational)."""
+
+    department_id: uuid.UUID
+    name: str
+    type: Literal["practice", "delivery"]
+    users: list[PersonRef] = []
+
+
+class ProposalDepartmentIn(BaseModel):
+    department_id: uuid.UUID
+    user_ids: list[str] = []
+
+
+class ProposalDepartmentsIn(BaseModel):
+    departments: list[ProposalDepartmentIn]
+
+
+ProposalOut.model_rebuild()

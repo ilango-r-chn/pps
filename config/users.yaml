@@ -1,15 +1,19 @@
-# Dev users (AUTH_MODE=dev). Replaced by SSO in the next phase (spec §2.1).
-# Roles: bid_team, delivery, practice. A user can hold several roles.
+# Starter users (AUTH_MODE=dev), loaded once by `python -m app.seed` (matched on id). After that, users are
+# maintained in Setup › Users (the database); editing this file doesn't change existing users.
+# role: bid_team | delivery | practice (one role). department: a department name from config/seed/departments.yaml.
 users:
   - id: u-asha
     name: Asha Rao
     email: asha@example.com
-    roles: [bid_team]
+    role: bid_team
+    department: Pre-Sales
   - id: u-vikram
     name: Vikram Shah
     email: vikram@example.com
-    roles: [delivery]
+    role: delivery
+    department: India
   - id: u-meera
     name: Meera Iyer
     email: meera@example.com
-    roles: [practice, delivery]
+    role: practice
+    department: Cloud

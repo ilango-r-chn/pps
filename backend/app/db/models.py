@@ -379,13 +379,45 @@ class CaseStudyMatch(Base):
 # ---------------------------------------------------------------- 3.8 Setup and jobs
 
 
-class ServiceCategory(Base):
-    __tablename__ = "service_categories"
+DEPARTMENT_TYPES = ("practice", "delivery")
+
+
+class Department(Base):
+    """Practice departments (Pre-Sales, Cloud…) and delivery departments (India, APAC…). Set up by hand (spec §3.8)."""
+
+    __tablename__ = "departments"
+    __table_args__ = (_check("type", DEPARTMENT_TYPES), UniqueConstraint("type", "name", name="uq_departments_type_name"))
 
     name: Mapped[str] = mapped_column(String(200))
-    parent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("service_categories.id", ondelete="CASCADE"))
-    description: Mapped[str | None] = mapped_column(Text)
+    type: Mapped[str] = mapped_column(String(20))
     active: Mapped[bool] = mapped_column(Boolean, default=True)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class AppUser(Base):
+    """People who use the app (spec §2.1, §3.8): name, email, one department, one role. Ids are readable slugs
+    (u-asha) because edits, Key Considerations and jobs store them."""
+
+    __tablename__ = "users"
+    __table_args__ = (_check("role", ROLES),)
+
+    id: Mapped[str] = mapped_column(String(100), primary_key=True)  # type: ignore[assignment]
+    name: Mapped[str] = mapped_column(String(200))
+    email: Mapped[str] = mapped_column(String(320), unique=True)
+    department_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("departments.id", ondelete="SET NULL"))
+    role: Mapped[str] = mapped_column(String(20))
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class ProposalDepartment(Base):
+    """A department assigned to a proposal by the Bid Team, with the people from it (informational, spec §12.2)."""
+
+    __tablename__ = "proposal_departments"
+    __table_args__ = (UniqueConstraint("proposal_id", "department_id", name="uq_proposal_departments_dept"),)
+
+    proposal_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("proposals.id", ondelete="CASCADE"), index=True)
+    department_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("departments.id", ondelete="CASCADE"))
+    user_ids: Mapped[list[str]] = mapped_column(ARRAY(String(100)), default=list)
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
 
 

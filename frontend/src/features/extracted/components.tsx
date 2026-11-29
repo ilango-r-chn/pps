@@ -23,6 +23,8 @@ interface Ctx {
   actions: ReturnType<typeof useSectionActions>;
 }
 const SectionCtx = createContext<Ctx | null>(null);
+/** The section a screen is showing (view, actions); for custom layouts outside ItemTable/CitedField. */
+export const useSectionCtx = () => useCtx();
 const useCtx = () => {
   const c = useContext(SectionCtx);
   if (!c) throw new Error("Section components need <SectionProvider>");
@@ -369,10 +371,12 @@ function altSummary(a: Record<string, unknown>, columns: Column[], it: ItemLike)
     <Fragment key={c.label}>{i > 0 && " · "}{c.render({ ...it, ...a, alternatives: [] })}</Fragment>));
 }
 
-function ItemDialog({ noun, fields, initial, onSave, onClose, pending }: {
+/** Add or edit one list item. `adding` with an `initial` pre-fills a new item (e.g. its type). */
+export function ItemDialog({ noun, fields, initial, onSave, onClose, pending, adding }: {
   noun: string; fields: FieldDef[]; initial: ItemLike | null; onSave: (item: Record<string, unknown>) => void;
-  onClose: () => void; pending: boolean;
+  onClose: () => void; pending: boolean; adding?: boolean;
 }) {
+  const isNew = adding || !initial;
   const [vals, setVals] = useState<Record<string, string | boolean>>(() => Object.fromEntries(fields.map((f) => {
     const v = initial?.[f.name];
     if (f.type === "bool") return [f.name, !!v];
@@ -395,8 +399,8 @@ function ItemDialog({ noun, fields, initial, onSave, onClose, pending }: {
     onSave(out);
   };
   return (
-    <Dialog wide open onOpenChange={(o) => !o && onClose()} title={initial ? `Edit ${noun}` : `Add ${noun}`}
-      description={initial ? "Your version is kept on re-extraction." : "Added items are marked “Added” and kept on re-extraction."}>
+    <Dialog wide open onOpenChange={(o) => !o && onClose()} title={isNew ? `Add ${noun}` : `Edit ${noun}`}
+      description={!isNew ? "Your version is kept on re-extraction." : "Added items are marked “Added” and kept on re-extraction."}>
       <form onSubmit={submit} className="item-form">
         {fields.map((f) => {
           const id = `it-${f.name}`;

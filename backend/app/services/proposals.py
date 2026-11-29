@@ -1,16 +1,16 @@
-"""Proposals: create, list, read, update, archive, processing status (FR-1, FR-4, FR-6)."""
+"""Proposals: create, list, read, update, archive, departments, processing status (FR-1, FR-4, FR-6)."""
 
 import uuid
 from collections.abc import Sequence
 from datetime import date
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
 from app.auth.identity import User
 from app.db.models import Job, Proposal, ProposalDocument
-from app.errors import NotFound
-from app.schemas.api.proposals import ProposalCreate, ProposalUpdate
+from app.errors import ApiError, NotFound
+from app.schemas.api.proposals import ProposalCreate, ProposalDepartmentIn, ProposalUpdate
 
 
 def create(session: Session, data: ProposalCreate, user: User) -> Proposal:
@@ -28,24 +28,49 @@ def get(session: Session, proposal_id: uuid.UUID) -> Proposal:
     return p
 
 
-def attach_categories(session: Session, proposals: Sequence[Proposal]) -> None:
-    """Effective Overview service categories (user edit, else AI) as a display attribute (FR-6)."""
-    from app.db.models import Extraction, FieldOverride
+def attach_departments(session: Session, proposals: Sequence[Proposal]) -> None:
+    """Departments the Bid Team assigned, with their people, as a display attribute (spec §12.1–12.2)."""
+    from app.db.models import AppUser, Department, ProposalDepartment
     ids = [p.id for p in proposals]
-    if not ids:
-        return
-    ai = dict(session.execute(select(Extraction.proposal_id, Extraction.data["service_categories"]).where(
-        Extraction.proposal_id.in_(ids), Extraction.section == "overview", Extraction.is_current.is_(True))).all())
-    edits = dict(session.execute(select(FieldOverride.proposal_id, FieldOverride.value).where(
-        FieldOverride.proposal_id.in_(ids), FieldOverride.section == "overview", FieldOverride.item_key == "field",
-        FieldOverride.field == "service_categories")).all())
+    by_prop: dict[uuid.UUID, list[dict]] = {i: [] for i in ids}
+    if ids:
+        names = dict(session.execute(select(AppUser.id, AppUser.name)).all())
+        rows = session.execute(select(ProposalDepartment, Department).join(Department, Department.id == ProposalDepartment.department_id)
+                               .where(ProposalDepartment.proposal_id.in_(ids))
+                               .order_by(ProposalDepartment.sort_order, Department.type.desc(), Department.name)).all()
+        for pd, d in rows:
+            by_prop[pd.proposal_id].append({
+                "department_id": d.id, "name": d.name, "type": d.type,
+                "users": [{"id": u, "name": names.get(u, u)} for u in pd.user_ids or []]})
     for p in proposals:
-        cats = edits.get(p.id, ai.get(p.id)) or []
-        p.service_categories = [c for c in cats if isinstance(c, str)]  # type: ignore[attr-defined]
+        p.departments = by_prop.get(p.id, [])  # type: ignore[attr-defined]
+
+
+def set_departments(session: Session, proposal_id: uuid.UUID, items: Sequence[ProposalDepartmentIn]) -> None:
+    """Replace the proposal's departments and people. Each person must belong to that department."""
+    from app.db.models import AppUser, Department, ProposalDepartment
+    get(session, proposal_id)
+    seen: set[uuid.UUID] = set()
+    for it in items:
+        if it.department_id in seen:
+            raise ApiError(422, "duplicate_department", "A department can be assigned only once.")
+        seen.add(it.department_id)
+        d = session.get(Department, it.department_id)
+        if d is None:
+            raise NotFound("Department")
+        for uid in it.user_ids:
+            u = session.get(AppUser, uid)
+            if u is None or u.department_id != d.id:
+                raise ApiError(422, "user_not_in_department", f"{u.name if u else uid} is not in {d.name}.")
+    session.execute(delete(ProposalDepartment).where(ProposalDepartment.proposal_id == proposal_id))
+    for i, it in enumerate(items):
+        session.add(ProposalDepartment(proposal_id=proposal_id, department_id=it.department_id,
+                                       user_ids=list(dict.fromkeys(it.user_ids)), sort_order=i))
+    session.flush()
 
 
 def list_(session: Session, *, status: str | None = None, client: str | None = None,
-          due_from: date | None = None, due_to: date | None = None, category: str | None = None,
+          due_from: date | None = None, due_to: date | None = None, department: uuid.UUID | None = None,
           include_archived: bool = False, sort: str = "deadline") -> Sequence[Proposal]:
     q = select(Proposal)
     if status:
@@ -64,9 +89,9 @@ def list_(session: Session, *, status: str | None = None, client: str | None = N
     else:
         q = q.order_by(Proposal.updated_at.desc())
     rows = session.scalars(q).all()
-    attach_categories(session, rows)
-    if category:
-        rows = [p for p in rows if category.casefold() in (c.casefold() for c in p.service_categories)]  # type: ignore[attr-defined]
+    attach_departments(session, rows)
+    if department:
+        rows = [p for p in rows if any(d["department_id"] == department for d in p.departments)]  # type: ignore[attr-defined]
     return rows
 
 

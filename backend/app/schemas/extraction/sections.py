@@ -69,7 +69,6 @@ class Requirement(ItemBase):
     KEY_PREFIX, KEY_FIELDS = "req", ("text",)
 
     text: str = D(description="One in-scope item, ≤ 40 words, self-contained")
-    service_category: str | None = D(default=None, description="Name from the given service category list")
     must_have: bool = False
     technologies: list[str] = []
 

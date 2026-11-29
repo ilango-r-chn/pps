@@ -1,9 +1,9 @@
 import clsx from "clsx";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { Tooltip } from "./Tooltip";
 
-export type ChartTone = "implementation" | "om" | "milestone" | "date";
+export type ChartTone = "implementation" | "phase" | "om" | "om-phase" | "milestone" | "date";
 
 export interface ChartRow {
   key: string;
@@ -27,8 +27,13 @@ export interface ChartGroup {
  * (a period) or a point (an event). Recessive grid, one "today" rule, tooltips on hover and keyboard focus.
  * It always sits next to a list view of the same values (the accessible table).
  */
-export function TimeChart({ groups, min, max, ticks, today, label }: {
+/** A vertical line across the whole chart (e.g. a milestone), numbered at the top. `className` sets its colour
+ *  through `--marker-color`; the caller lists the numbers with names in a legend, so colour is never the only cue. */
+export interface ChartMarker { key: string; at: number; n: number; className: string; tip: ReactNode }
+
+export function TimeChart({ groups, min, max, ticks, today, label, markers = [] }: {
   groups: ChartGroup[]; min: number; max: number; ticks: { at: number; label: string }[]; today?: number; label: string;
+  markers?: ChartMarker[];
 }) {
   const span = Math.max(max - min, 1e-9);
   const pct = (v: number) => `${((Math.min(Math.max(v, min), max) - min) / span) * 100}%`;
@@ -36,6 +41,7 @@ export function TimeChart({ groups, min, max, ticks, today, label }: {
     <>
       {ticks.map((t) => <span key={t.at} className="tchart-grid" style={{ left: pct(t.at) }} />)}
       {today !== undefined && today >= min && today <= max && <span className="tchart-today" style={{ left: pct(today) }} />}
+      {markers.map((m) => <span key={m.key} className={clsx("tchart-marker", m.className)} style={{ left: pct(m.at) }} />)}
     </>
   );
   return (
@@ -47,6 +53,24 @@ export function TimeChart({ groups, min, max, ticks, today, label }: {
           {today !== undefined && today >= min && today <= max && <small className="tchart-tick tchart-today-label" style={{ left: pct(today) }}>Today</small>}
         </div>
       </div>
+      {markers.length > 0 && (
+        <div className="tchart-row tchart-marker-row">
+          <span />
+          <div className="tchart-track">
+            {grid}
+            {markers.map((m, i) => {
+              // Markers in the same spot (within 1% of the axis) sit side by side, stepping left so none is hidden.
+              const stack = markers.slice(0, i).filter((o) => Math.abs(o.at - m.at) <= span * 0.01).length;
+              return (
+                <Tooltip key={m.key} content={m.tip}>
+                  <span tabIndex={0} className={clsx("tchart-marker-badge", m.className)}
+                    style={{ left: pct(m.at), "--stack": stack } as CSSProperties}>{m.n}</span>
+                </Tooltip>
+              );
+            })}
+          </div>
+        </div>
+      )}
       {groups.map((g) => (
         <div key={g.key} className="tchart-group">
           {g.title && <div className="tchart-group-title"><small>{g.title}</small></div>}

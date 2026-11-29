@@ -147,8 +147,8 @@ rfp-workbench/
 ├── .env.example
 ├── config/
 │   ├── models.yaml                    # model profiles and purposes (ai-models.md §5)
-│   ├── users.yaml                     # dev users and roles (spec §2.1)
-│   └── seed/                          # service categories, starter common questions
+│   ├── users.yaml                     # starter users, seeded into the users table (spec §2.1)
+│   └── seed/                          # starter departments and common questions
 ├── style-guide/
 │   ├── style-guide.pdf                # provided
 │   ├── reference-screens/             # provided: sample screens (images or PDF) showing the target look and feel
@@ -262,7 +262,7 @@ class SearchService(Protocol):
 # implementation: OpenSearchSearchService (hybrid query + rrf pipeline + app-side rerank)
 
 # auth/
-def current_user(request) -> User: ...                   # dev: X-User-Id + users.yaml; SSO later
+def current_user(request) -> User: ...                   # dev: X-User-Id + users table; SSO later
 def require(permission: Permission) -> Depends: ...     # FastAPI dependency using the matrix in spec §2.2
 ```
 
@@ -354,7 +354,7 @@ Build in order. Each phase ends with the app starting via `docker compose up` an
 | 4 | **Document ingestion**: proposal create, multi-file upload, convert, parse (OCR off), page text, chunk, outbox → embed → index, kind classification, Documents tab, PDF viewer with highlight-by-quote, reconciliation and rebuild commands | A sample RFP (PDF + DOCX annexure) is ingested and its chunks are in OpenSearch; low/no-text documents flagged; viewer jumps to pages; `rebuild` recreates the index |
 | 5 | **Search + Key Considerations**: `SearchService` (hybrid query + RRF pipeline + rerank + highlight), proposal and global search, Ask mode, save as Key Consideration | Searches return relevant passages with highlights; Ask cites pages; saved items appear on the proposal |
 | 6 | **Extracted screens**: extraction groups (spec §7.1: Overview, Scope, Eligibility, Pricing, Penalties, SLAs), context assembly, map-merge, citation verification, addenda precedence, effective values with overrides, the extracted screens with edit and indicators, pricing totals, Excel export | AC-1 to AC-5a |
-| 7 | **Setup + Q&A**: common questions and service categories screens, questions index + duplicate checks, common-question answering, manual questions, AI suggestions with duplicate filtering, edit/regenerate/review, sync, Word export | AC-6 |
+| 7 | **Setup + Q&A**: common questions, departments and users screens, questions index + duplicate checks, common-question answering, manual questions, AI suggestions with duplicate filtering, edit/regenerate/review, sync, Word export | AC-6 |
 | 8 | **Case study library**: zip upload, batch pipeline, duplicate/version handling, card extraction, indexing with case study fields, library list/detail, card editing, archive (status update in index) | AC-8 |
 | 9 | **Case Studies tab**: matching algorithm over the Scope screen's in-scope items (extracted in phase 6), rationale, map/dismiss with carry-over, re-run with "new" markers | AC-9 |
 | 10 | **Hardening**: empty/error states, progress everywhere, "search unavailable" handling, laptop performance tuning (batch sizes, budgets, OpenSearch heap), profile switching walkthrough in README, final pass against the style guide | AC-7, AC-10 to AC-12 |

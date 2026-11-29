@@ -1,0 +1,15 @@
+# Starter departments (spec §3.8). Loaded by `python -m app.seed`, matched on (type, name); existing ones are
+# left as they are. After that, departments are maintained by hand in Setup › Departments.
+practice:
+  - Pre-Sales
+  - Infrastructure Management Services
+  - Digital Apps
+  - AI
+  - Data Engineering
+  - Cloud
+  - Integration
+delivery:
+  - India
+  - APAC
+  - EMEA
+  - US

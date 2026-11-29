@@ -13,21 +13,16 @@ Exact behaviour, data, algorithms and interfaces. See `requirements.md` for the 
 ## 2. Identity, roles and permissions
 
 ### 2.1 Dev identity (this phase)
-- `AUTH_MODE=dev`. Users are defined in `config/users.yaml`:
+- `AUTH_MODE=dev`. Users live in the `users` table (§3.8) and are managed in **Setup › Users** by the Bid Team: name,
+  email, one department and one role (`bid_team`, `delivery` or `practice`). `config/users.yaml` only seeds the first
+  users (`python -m app.seed`, matched on id; existing users are never changed):
   ```yaml
   users:
-    - id: u-asha
-      name: Asha Rao
-      email: asha@example.com
-      roles: [bid_team]
-    - id: u-vikram
-      name: Vikram Shah
-      roles: [delivery]
-    - id: u-meera
-      name: Meera Iyer
-      roles: [practice, delivery]
+    - { id: u-asha,   name: Asha Rao,    email: asha@example.com,   role: bid_team, department: Pre-Sales }
+    - { id: u-vikram, name: Vikram Shah, email: vikram@example.com, role: delivery, department: India }
+    - { id: u-meera,  name: Meera Iyer,  email: meera@example.com,  role: practice, department: Cloud }
   ```
-- The UI shows a user switcher in the header and sends `X-User-Id` on every request. The API resolves the user and roles from the file and rejects unknown users.
+- The UI shows a user switcher in the header and sends `X-User-Id` on every request. The API resolves the user and role from the users table and rejects unknown or inactive users.
 - All permission checks go through one dependency (`require(permission)`), so SSO (next phase) only replaces how the current user is resolved.
 
 ### 2.2 Permission matrix
@@ -36,7 +31,7 @@ Exact behaviour, data, algorithms and interfaces. See `requirements.md` for the 
 |---|:-:|:-:|:-:|
 | View proposals, all tabs, documents, search | ✓ | ✓ | ✓ |
 | Create/archive proposal; upload/remove/re-classify RFP documents; reprocess | ✓ | | |
-| Edit Overview and Evaluation: client, key dates, submission mode, POC/demo, bid security (EMD, performance guarantee), evaluation, score estimates, service categories | ✓ | | |
+| Edit Overview and Evaluation: client, key dates, submission mode, POC/demo, bid security (EMD, performance guarantee), evaluation, score estimates | ✓ | | |
 | Edit Timelines and Overview mandatory roles: timelines, milestones, mandatory roles | ✓ | ✓ | |
 | Edit Pricing tab; export pricing | ✓ | | |
 | Edit Eligibility screen | ✓ | | |
@@ -50,7 +45,8 @@ Exact behaviour, data, algorithms and interfaces. See `requirements.md` for the 
 | Add Key Considerations; edit/delete own | ✓ | ✓ | ✓ |
 | Edit/delete any Key Consideration | ✓ | | |
 | Setup: common questions | ✓ | | |
-| Setup: service categories | | | ✓ |
+| Setup: departments; users | ✓ | | |
+| Assign departments and people to a proposal (informational) | ✓ | | |
 | Case study library: upload, edit cards, archive, resolve versions | | | ✓ |
 | View case study library | ✓ | ✓ | ✓ |
 | View AI model configuration | ✓ | ✓ | ✓ |
@@ -152,7 +148,11 @@ On re-run, `status`, `mapped_requirement_keys` and `status_by` carry over for th
 
 ### 3.8 Setup and jobs
 
-**service_categories**: `name`, `parent_id` (nullable), `description`, `active`, `sort_order`. Seeded with: Infrastructure Management Services (Service Desk, End-User Computing, Data Centre & Server Management, Network & Security Operations, Storage & Backup, Monitoring & NOC), Application Development (Custom Development, Integration & APIs, Mobile, Testing & QA), Application Maintenance & Support (L1–L3 Support, Enhancements, Legacy Modernisation), Cloud Infrastructure Management (Cloud Migration, Cloud Operations, FinOps, DevOps & Platform Engineering, Cloud Security), Greenfield Implementation (Solution Design, Build, Cloud Setup, Deployment & Transition, O&M).
+**departments**: `name`, `type` (`practice|delivery`), `active`, `sort_order`; unique (type, name). Maintained by hand in Setup (Bid Team). Seeded (`config/seed/departments.yaml`) with Practice: Pre-Sales, Infrastructure Management Services, Digital Apps, AI, Data Engineering, Cloud, Integration; Delivery: India, APAC, EMEA, US. A department with people or proposals can't be deleted, only deactivated.
+
+**users**: `id` (readable slug, e.g. `u-asha`; edits, Key Considerations and jobs store it), `name`, `email` (unique), `department_id` (nullable), `role` (`bid_team|delivery|practice`), `active`. Inactive users can't sign in; their names still show on what they authored.
+
+**proposal_departments**: `proposal_id`, `department_id`, `user_ids` (users from that department), `sort_order`; unique (proposal, department). Assigned by the Bid Team on the Overview; informational only (grants no permissions).
 
 **jobs**: `type`, `target_type`, `target_id`, `step`, `status` (`queued|running|done|failed|skipped|cancelled`), `progress` (0–100), `message`, `error`, `attempts`, `started_at`, `finished_at`. The UI reads progress from this table; Celery task IDs are stored for reference only.
 
@@ -262,7 +262,6 @@ class Overview(BaseModel):
     om_timeline: Timeline
     milestones: list[Milestone]
     mandatory_roles: list[MandatoryRole]
-    service_categories: list[str]            # names from service_categories table
     # The scope summary lives on the Scope screen (§4.4). The Overview section also backs the Evaluation and
     # Timelines screens (implementation_timeline, om_timeline, milestones).
 ```
@@ -310,7 +309,6 @@ Computed by code, not the LLM: payment milestone totals per phase and the `≠ 1
 ```python
 class Requirement(ItemBase):
     text: str                                # one in-scope item, ≤ 40 words, self-contained
-    service_category: str | None             # from service_categories
     must_have: bool = False
     technologies: list[str] = []
 
@@ -484,7 +482,6 @@ Designed for small laptop models with limited context (see `ai-models.md` §8): 
 | O3 | implementation_timeline, om_timeline | "project timeline duration", "operations and maintenance period", "implementation schedule phases" |
 | O9 | milestones (split from O3: one answer with every milestone, its deliverables and citations exceeds the laptop model's output budget) | "milestones deliverables", "project timelines T0 T1", "implementation schedule" |
 | O4 | mandatory_roles | "key personnel", "minimum team", "resource deployment", "qualifications experience certification"; headings: *Team, Manpower, Key Personnel, Resource* |
-| O5 | service_categories | first pages + scope headings |
 | O6 | bid_security | "EMD earnest money deposit bid security", "EMD exemption MSME", "performance bank guarantee security deposit validity"; headings: *Bid Security, EMD, Earnest Money, Performance Security, Performance Bank Guarantee* |
 | O7 | evaluation, poc_demo | "evaluation criteria", "QCBS quality and cost based selection", "technical score weightage", "marking scheme", "minimum qualifying technical score", "proof of concept POC demonstration technical presentation"; tables; headings: *Evaluation, Bid Evaluation, Technical Evaluation, Evaluation Criteria, Marking, Presentation, Proof of Concept, Demo* |
 | P1 | rate_cards_requested, rate_card_items | "rate card", "man-month rate", "unit rates"; tables (boosted in `pricing`/`annexure` documents); headings: *Rate, Rate Schedule, Manpower Cost* |
@@ -575,7 +572,7 @@ One OpenSearch request on the `rfpw-chunks` alias:
 Scope filters: one proposal → `term proposal_id`; all proposals → `terms proposal_id` with the non-archived proposal IDs from PostgreSQL; case studies → `owner_type = case_study` and `status = active` (plus optional category/industry/year filters).
 
 ### 9.2 Search API behaviour
-- Scope `proposal` (one proposal) or `all` (all non-archived proposals). Optional filters: document kind, service category.
+- Scope `proposal` (one proposal) or `all` (all non-archived proposals). Optional filter: document kind.
 - Mode `passages`: return ranked passages with document, page, proposal and a highlighted snippet. Highlight fragments mark matched terms with `\u0002`…`\u0003` (never HTML), so clients render them safely; exact repeats from overlapping chunks are dropped.
 - Mode `ask`: run §9.1, pass top 8 to the `answer` purpose, return `Answer` plus the passages. Citations verified (§7.4).
 - Save as Key Consideration: `POST /proposals/{id}/key-considerations` with query, answer, citations, title (default = query), category (default suggested by `fast` purpose), note. Citations are re-verified on save (§7.4); `verified` is never taken from the client, and only citations into that proposal's documents are kept.
@@ -583,14 +580,14 @@ Scope filters: one proposal → `term proposal_id`; all proposals → `terms pro
 
 ## 10. Case study matching
 
-Inputs: effective requirements `R` (with `must_have`), the Overview's industry, country and service categories.
+Inputs: effective requirements `R` (with `must_have`), the Overview's industry and country, and the proposal's assigned practice departments. *(Service categories were replaced by departments on 2026-11-28; how case study cards are tagged — practice departments or another list — is decided in phase 8.)*
 
 1. **Optional rewrite** (`MATCH_REWRITE`, default off in `laptop`, on in `cloud-*`): `fast` purpose rewrites each requirement into how a case study would describe delivering it ("We managed 1,200 servers across two data centres…"). Search with both the original and rewritten text.
 2. **Candidates per requirement**: hybrid search (§9.1) over active case study chunks (including card chunks), top 40 → rerank with the requirement text → keep the top 15. Normalise rerank scores to 0–1 (sigmoid of logits, or the provider's relevance score).
 3. **Aggregate per case study**: `req_score[c][r]` = max chunk score of case study `c` for requirement `r`; keep the best 2 chunks as evidence.
 4. **Coverage** = Σ weight(r) for `req_score ≥ MATCH_COVER_THRESHOLD` (default 0.5) / Σ weight(r), where weight = 2 for must-have, else 1.
 5. **Strength** = mean of the case study's top 3 `req_score` values.
-6. **Metadata boost** (0–1) = mean of: service category overlap (Jaccard), industry match (1/0), same country (1) or region (0.5), recency (1 if within 5 years, 0.5 within 10, else 0).
+6. **Metadata boost** (0–1) = mean of: practice department overlap (Jaccard; see the note above), industry match (1/0), same country (1) or region (0.5), recency (1 if within 5 years, 0.5 within 10, else 0).
 7. **Score** = `0.5·coverage + 0.3·strength + 0.2·metadata_boost` (weights in config).
 8. Keep the top `MATCH_TOP_N` (default 15). For the top 10, the `rationale` purpose writes 2–3 sentences on why it fits and which requirements it covers, using only the card and evidence snippets.
 9. Carry over `mapped`/`dismissed` states; mark case studies not in the previous run as `is_new`.
@@ -603,8 +600,9 @@ All under `/api/v1`. Permission names refer to §2.2.
 - `GET /me` · `GET /users` (dev mode only; for the switcher)
 
 **Proposals and documents**
-- `GET /proposals` (filters: status, client, category, due_from, due_to; sort) · `POST /proposals`
+- `GET /proposals` (filters: status, client, department, due_from, due_to; sort) · `POST /proposals`
 - `GET /proposals/{id}` · `PATCH /proposals/{id}` · `POST /proposals/{id}/archive`
+- `GET /proposals/{id}/departments` · `PUT /proposals/{id}/departments` (body: `departments: [{department_id, user_ids}]`, each user must belong to that department; Bid Team; informational)
 - `POST /proposals/{id}/documents` (multipart, multiple files) · `PATCH /documents/{id}` (kind) · `DELETE /documents/{id}`
 - `GET /documents/{id}/pdf` (canonical PDF) · `GET /documents/{id}/original` · `GET /documents/{id}/pages/{n}` (page text)
 - `POST /proposals/{id}/reprocess` (body: `steps[]`, optional) · `GET /proposals/{id}/jobs`
@@ -643,7 +641,8 @@ All under `/api/v1`. Permission names refer to §2.2.
 
 **Setup**
 - `GET/POST /setup/common-questions` · `PATCH/DELETE /setup/common-questions/{id}` · `POST /setup/common-questions/reorder` · `POST /setup/common-questions/check-duplicates`
-- `GET/POST /setup/service-categories` · `PATCH/DELETE /setup/service-categories/{id}`
+- `GET/POST /setup/departments` · `PATCH/DELETE /setup/departments/{id}` (delete only when unused; Bid Team)
+- `GET/POST /setup/users` · `PATCH /setup/users/{id}` (name, email, department, role, active; Bid Team). `GET /users` (dev switcher) lists active users
 - `GET /setup/ai-models` (active profile, purpose → provider/model, embedding space)
 
 **Jobs**
@@ -653,14 +652,14 @@ All under `/api/v1`. Permission names refer to §2.2.
 
 The content of each screen is defined below. Layout and visual design come from the style guide and the sample reference screens (`design.md` §9): each screen uses the reference pattern mapped to it in `style-guide/STYLE_NOTES.md`.
 
-1. **Proposals list**: table with name, client, submission deadline (with days left), status, service categories, last updated; filters; "New proposal" (Bid Team).
+1. **Proposals list**: table with name, client, submission deadline (with days left), status, assigned departments, last updated; filters; "New proposal" (Bid Team).
 2. **Proposal workspace**: a thin top bar (`<Proposal> — <Section>`, client and deadline, status, processing details, reprocess, user switcher) and the proposal menu in the left nav (Back to proposals, then the sections below in this order — Overview, Key Considerations, Evaluation, Timelines, Mandatory Roles, Scope, Eligibility, Pricing, Penalties, SLAs, Q&A, Case Studies, Documents, Search; `STYLE_NOTES.md` D16). Every extracted value on Overview, Scope, Eligibility, Pricing, Penalties and SLAs has citation chips, a status badge, a "verify" badge if unverified, the "new AI value" indicator and inline edit for permitted roles. Extracted values carry no status badge (no "AI-extracted", no confirmation): a value is in the RFP or it is "Not found in RFP". Only a user's own values are badged *Edited* or *Added*; who edited is stored but not shown.
-   - **Overview**: a full-width **Key dates bar** on top — one tile per date, sorted, the date as the largest text and the event below it, each key-date type in its own colour (submission deadline the one solid, strongest tile), "passed" on past dates; issue, clarification, pre-bid, submission, presentation, opening, award and contract start in bidding order, with clarification and submission always present ("–" when the RFP gives no date) and dated other events slotted in by date; bid validity and undated other events only in the details; a tile opens its source in the viewer; a collapsed *Details* holds the editable list (wording, citations) and the calendar chart. Then Client card; **Score** card (total score, cut-off score, estimated score; link to Evaluation; then qualification criteria: "x of y" mandatory met and "x of y" met, from the ticks on Eligibility — no automatic matching); Submission (mode of submission, POC/demo required and details); Bid security (EMD amount, form and exemption; performance guarantee and validity); Service categories.
+   - **Overview**: a full-width **Key dates** card on top: one tile per date in bidding order (issue, clarification, pre-bid, submission, presentation, opening, award, contract start; clarification and submission always present, "–" and an "Add date" button when the RFP gives none; dated other events slotted in by date), each type in its own colour (submission the one solid, strongest tile). Each tile carries everything about its date: the event, the date (largest text), time and countdown or "passed", the wording as written, a superseded or conflicting value, Edited/Added/New AI value status, source chips, edit and delete (quiet until hover) and "Use AI value". Bid validity and undated other events sit on one "Other dates" line under the tiles with the same actions; deleted dates can be restored there. The header has a Tiles/Chart switch (calendar chart, today marker) and "Add date"; there is no separate details section. Then Client card; **Score** card (total score, cut-off score, estimated score; link to Evaluation; then qualification criteria: "x of y" mandatory met and "x of y" met, from the ticks on Eligibility — no automatic matching); Submission (mode of submission, POC/demo required and details); Bid security (EMD amount, form and exemption; performance guarantee and validity); **Departments and team** (assigned practice and delivery departments, each with its people as chips; the Bid Team's **Assign** dialog ticks departments, then people from each; informational).
    - **Key Considerations**: the proposal's saved Key Considerations (§9) with citations, edit and delete.
    - **Evaluation**: method and weightage card (method, technical and commercial weightage, total technical marks, cut-off); Technical score card; criteria table with max marks and an "Estimated marks" input per criterion, "Fill with maximum marks" and "Save estimates". Total = stated total marks, else the sum of criterion marks; estimated = sum of entered estimates; above/below cut-off is shown only when every criterion is estimated; the weighted contribution = estimate ÷ total × technical weightage.
-   - **Timelines**: Timeline card with Chart (contract periods: implementation bar, O&M bar drawn after it; milestones as points on a month axis per root anchor — "T2 = T1 + 15 days" resolves T2 onto T1's axis; unplaceable milestones listed) and Milestones list views; Implementation and O&M timeline cards (duration, start trigger, phases, extension options).
+   - **Timelines**: Timeline card with Chart and Milestones list views. The chart has three parts: **Implementation**, in months from its start trigger, with a tick and label for **every month**: the implementation bar; phases whose lengths add up to the total (within 5%) as consecutive bars; milestones — phases given as times from the start ("by month N", when the figures add up to more than the total but each fits within it) and the **start of O&M** — as **vertical lines across the chart, each in its own colour** (eight distinct hues in time order, further ones grey; O&M start always dark), numbered at the top (badges in the same month sit side by side); each milestone also keeps its own row, with a point in its line's colour and the same number before its name. **Operations & maintenance**, in years from its start trigger: the O&M bar and any O&M phases (same rule), with the extension options as text. **Milestones**, in months on one axis per root anchor ("T2 = T1 + 15 days" resolves T2 onto T1's axis; unplaceable milestones listed). Below: Implementation and O&M timeline cards (duration, start trigger, phases, extension options).
    - **Mandatory Roles**: key personnel and minimum team table (role, optional marker, count, deployment, minimum experience, qualifications/certifications, phase; edit, add, delete). Backed by the Overview extraction.
-   - **Scope**: scope summary card; in-scope items table (text, service category, technologies, must-have toggle); out-of-scope items.
+   - **Scope**: scope summary card; in-scope items table (text, technologies, must-have toggle); out-of-scope items.
    - **Eligibility**: consortium card (allowed, conditions); criteria table (a **Met** tick per criterion, set by hand and saved at once; category, criterion with "Optional" when not mandatory, threshold, evidence to submit, applies to) with "x of y mandatory met · x of y met" in the card header.
    - **Pricing**: Rate cards table, Payment milestones table with per-phase totals and 100% check, Pricing templates (rendered tables + instructions + source link), Commercial terms (currency, price validity, taxes, escalation, payment terms), Export to Excel.
    - **Penalties**: overall cap and termination threshold card; penalties table (type, name, trigger, amount, cap, phase); "SLA credits and deductions" card (read-only, from the SLAs screen's service levels with a penalty).
@@ -672,7 +671,7 @@ The content of each screen is defined below. Layout and visual design come from 
 3. **Document viewer** (side panel or full page): PDF.js view of the canonical PDF, page navigation, quote highlighting from citations.
 4. **Global search**: same as proposal search with scope "all proposals" and a proposal column; saving asks which proposal.
 5. **Case study library**: list with filters; detail page (card with edit for Practice, original download, text by page); "Upload zip"; batches list; batch detail with per-file status, errors, retry, version-conflict resolution.
-6. **Setup**: Common questions (sortable list, edit dialog, duplicate warning); Service categories (tree); AI models (read-only).
+6. **Setup**: Common questions (sortable list, edit dialog, duplicate warning); Departments (Practice and Delivery cards: name, people count, status; add, rename, deactivate, delete when unused); Users (search, role filter; name/email, department, role, status; add, edit, deactivate); AI models (read-only).
 
 ## 13. Edge cases
 

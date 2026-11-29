@@ -126,4 +126,3 @@ class Overview(BaseModel):
     om_timeline: Timeline = D(default_factory=Timeline)
     milestones: list[Milestone] = []
     mandatory_roles: list[MandatoryRole] = []
-    service_categories: list[str] = D(default_factory=list, description="Names from the given service category list")

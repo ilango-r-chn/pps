@@ -61,12 +61,6 @@ GROUPS: tuple[Group, ...] = (
       ("key personnel", "minimum team composition", "resource deployment onsite", "qualifications experience "
        "certification of team members"),
       ("team", "manpower", "key personnel", "resource", "staff")),
-    G("O5", "overview", ("service_categories",),
-      "which service categories the scope belongs to", ("scope of work", "scope of services", "objectives of the "
-                                                        "project"),
-      ("scope of work", "scope of services", "objective"), first_pages=True,
-      notes=("service_categories: choose the 1–4 names from the service category list below that best describe "
-             "the main scope (sub-categories only when clearly central); never more than 4.",)),
     G("O6", "overview", ("bid_security",),
       "the Earnest Money Deposit (EMD / bid security) and the performance bank guarantee (performance security)",
       ("earnest money deposit EMD amount bid security", "EMD exemption MSME", "performance bank guarantee "
@@ -89,8 +83,7 @@ GROUPS: tuple[Group, ...] = (
       ("scope of work of the bidder", "scope of services", "responsibilities of the system integrator",
        "out of scope exclusions not in the scope of the bidder"),
       ("scope of work", "scope of services", "technical requirements", "functional requirements", "exclusions"),
-      notes=("Mark must_have = true only when the RFP says the item is mandatory.",
-             "service_category: choose only names from the service category list below.")),
+      notes=("Mark must_have = true only when the RFP says the item is mandatory.",)),
     # ------------------------------------------------------------------ Eligibility
     G("E1", "eligibility", ("criteria", "consortium_allowed", "consortium_conditions"),
       "the eligibility and pre-qualification criteria for bidders, and whether a consortium is allowed",
@@ -139,7 +132,7 @@ GROUPS: tuple[Group, ...] = (
 
 GROUP_LABELS = {
     "O1": "client, key dates and submission", "O3": "timelines", "O9": "milestones",
-    "O4": "mandatory roles", "O5": "service categories", "O6": "EMD and performance guarantee",
+    "O4": "mandatory roles", "O6": "EMD and performance guarantee",
     "O7": "evaluation and POC/demo", "R1": "scope items and exclusions",
     "E1": "eligibility criteria", "P1": "rate cards", "P2": "payment milestones", "P3": "pricing templates",
     "P4": "commercial terms", "L1": "penalties", "S1": "service levels and support hours",

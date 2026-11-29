@@ -8,12 +8,5 @@
 {% endfor %}
 
 Task: from the RFP chunks below, extract {{ task }}.
-{% if categories %}
-
-Service category list (use these names exactly):
-{% for c in categories %}
-- {{ c }}
-{% endfor %}
-{% endif %}
 
 {{ chunk_blocks(chunks) }}

@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
 
 from app.auth.deps import current_user
-from app.auth.identity import User, load_users
+from app.auth.identity import User, active_users
+from app.db.session import get_db
 from app.errors import ApiError
 from app.schemas.api.me import MeOut, UserOut
 from app.settings import get_settings
@@ -16,8 +18,8 @@ def me(user: User = Depends(current_user)) -> MeOut:
 
 
 @router.get("/users", response_model=list[UserOut])
-def users() -> list[UserOut]:
+def users(db: Session = Depends(get_db)) -> list[UserOut]:
     """Dev mode only: the list for the user switcher. No X-User-Id needed."""
     if get_settings().auth_mode != "dev":
         raise ApiError(404, "not_found", "Not available")
-    return [UserOut(**u.model_dump()) for u in load_users().values()]
+    return [UserOut(**u.model_dump()) for u in active_users(db)]

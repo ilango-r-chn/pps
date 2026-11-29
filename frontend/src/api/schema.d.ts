@@ -145,6 +145,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/proposals/{proposal_id}/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Departments */
+        get: operations["get_departments_api_v1_proposals__proposal_id__departments_get"];
+        /**
+         * Set Departments
+         * @description Replace the departments and people assigned to the proposal (Bid Team; informational for now).
+         */
+        put: operations["set_departments_api_v1_proposals__proposal_id__departments_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/proposals/{proposal_id}/documents": {
         parameters: {
             query?: never;
@@ -946,23 +967,6 @@ export interface paths {
         patch: operations["update_pq_met_api_v1_proposals__proposal_id__pq_met_patch"];
         trace?: never;
     };
-    "/api/v1/setup/service-categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Service Categories */
-        get: operations["service_categories_api_v1_setup_service_categories_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/setup/common-questions": {
         parameters: {
             query?: never;
@@ -978,6 +982,77 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Departments */
+        get: operations["departments_api_v1_setup_departments_get"];
+        put?: never;
+        /** Create Department */
+        post: operations["create_department_api_v1_setup_departments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/departments/{department_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Department */
+        delete: operations["delete_department_api_v1_setup_departments__department_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Department */
+        patch: operations["update_department_api_v1_setup_departments__department_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/setup/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Users */
+        get: operations["users_api_v1_setup_users_get"];
+        put?: never;
+        /** Create User */
+        post: operations["create_user_api_v1_setup_users_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/users/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update User */
+        patch: operations["update_user_api_v1_setup_users__user_id__patch"];
         trace?: never;
     };
     "/api/v1/setup/ai-models": {
@@ -1310,6 +1385,52 @@ export interface components {
             item: {
                 [key: string]: unknown;
             };
+        };
+        /** DepartmentIn */
+        DepartmentIn: {
+            /** Name */
+            name: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "practice" | "delivery";
+        };
+        /** DepartmentOut */
+        DepartmentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Name */
+            name: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "practice" | "delivery";
+            /** Active */
+            active: boolean;
+            /** Sort Order */
+            sort_order: number;
+        };
+        /** DepartmentUpdate */
+        DepartmentUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Active */
+            active?: boolean | null;
         };
         /** DocRefOut */
         DocRefOut: {
@@ -1963,11 +2084,6 @@ export interface components {
              * @default []
              */
             mandatory_roles: components["schemas"]["MandatoryRole"][];
-            /**
-             * Service Categories
-             * @description Names from the given service category list
-             */
-            service_categories?: string[];
         };
         /** PageTextOut */
         PageTextOut: {
@@ -2134,7 +2250,14 @@ export interface components {
          * Permission
          * @enum {string}
          */
-        Permission: "view" | "proposal.manage" | "overview.edit_commercial" | "overview.edit_delivery" | "pricing.edit" | "qa.contribute" | "qa.answer" | "qa.export" | "requirements.edit" | "eligibility.edit" | "penalties.edit" | "slas.edit" | "matches.manage" | "kc.add" | "kc.manage_any" | "setup.common_questions" | "setup.service_categories" | "library.manage" | "library.view" | "ai_models.view" | "dev.tools";
+        Permission: "view" | "proposal.manage" | "overview.edit_commercial" | "overview.edit_delivery" | "pricing.edit" | "qa.contribute" | "qa.answer" | "qa.export" | "requirements.edit" | "eligibility.edit" | "penalties.edit" | "slas.edit" | "matches.manage" | "kc.add" | "kc.manage_any" | "setup.common_questions" | "setup.departments" | "setup.users" | "library.manage" | "library.view" | "ai_models.view" | "dev.tools";
+        /** PersonRef */
+        PersonRef: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
         /** Phase */
         Phase: {
             /** Name */
@@ -2236,6 +2359,47 @@ export interface components {
             /** Submission Date */
             submission_date?: string | null;
         };
+        /** ProposalDepartmentIn */
+        ProposalDepartmentIn: {
+            /**
+             * Department Id
+             * Format: uuid
+             */
+            department_id: string;
+            /**
+             * User Ids
+             * @default []
+             */
+            user_ids: string[];
+        };
+        /**
+         * ProposalDepartmentOut
+         * @description A department assigned to the proposal, with the people from it (informational).
+         */
+        ProposalDepartmentOut: {
+            /**
+             * Department Id
+             * Format: uuid
+             */
+            department_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "practice" | "delivery";
+            /**
+             * Users
+             * @default []
+             */
+            users: components["schemas"]["PersonRef"][];
+        };
+        /** ProposalDepartmentsIn */
+        ProposalDepartmentsIn: {
+            /** Departments */
+            departments: components["schemas"]["ProposalDepartmentIn"][];
+        };
         /** ProposalJobsOut */
         ProposalJobsOut: {
             /** Jobs */
@@ -2272,10 +2436,10 @@ export interface components {
             /** Created By */
             created_by: string;
             /**
-             * Service Categories
+             * Departments
              * @default []
              */
-            service_categories: string[];
+            departments: components["schemas"]["ProposalDepartmentOut"][];
         };
         /** ProposalUpdate */
         ProposalUpdate: {
@@ -2421,11 +2585,6 @@ export interface components {
              * @description One in-scope item, ≤ 40 words, self-contained
              */
             text: string;
-            /**
-             * Service Category
-             * @description Name from the given service category list
-             */
-            service_category?: string | null;
             /**
              * Must Have
              * @default false
@@ -2727,34 +2886,6 @@ export interface components {
                 [key: string]: number;
             };
         };
-        /** ServiceCategoryOut */
-        ServiceCategoryOut: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /** Name */
-            name: string;
-            /** Parent Id */
-            parent_id: string | null;
-            /** Description */
-            description: string | null;
-            /** Active */
-            active: boolean;
-            /** Sort Order */
-            sort_order: number;
-        };
         /** ServiceLevel */
         ServiceLevel: {
             /**
@@ -2893,6 +3024,33 @@ export interface components {
             /** Errors */
             errors: components["schemas"]["UploadErrorOut"][];
         };
+        /**
+         * UserAdminOut
+         * @description A user as Setup › Users shows it (spec §12.6).
+         */
+        UserAdminOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Email */
+            email: string;
+            /** Department Id */
+            department_id: string | null;
+            role: components["schemas"]["Role"];
+            /** Active */
+            active: boolean;
+        };
+        /** UserIn */
+        UserIn: {
+            /** Name */
+            name: string;
+            /** Email */
+            email: string;
+            /** Department Id */
+            department_id?: string | null;
+            role: components["schemas"]["Role"];
+        };
         /** UserOut */
         UserOut: {
             /** Id */
@@ -2903,6 +3061,18 @@ export interface components {
             email?: string | null;
             /** Roles */
             roles: components["schemas"]["Role"][];
+        };
+        /** UserUpdate */
+        UserUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Department Id */
+            department_id?: string | null;
+            role?: components["schemas"]["Role"] | null;
+            /** Active */
+            active?: boolean | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -3071,7 +3241,7 @@ export interface operations {
                 client?: string | null;
                 due_from?: string | null;
                 due_to?: string | null;
-                category?: string | null;
+                department?: string | null;
                 sort?: "deadline" | "updated";
             };
             header?: {
@@ -3227,6 +3397,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_departments_api_v1_proposals__proposal_id__departments_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalDepartmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_departments_api_v1_proposals__proposal_id__departments_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalDepartmentsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalDepartmentOut"][];
                 };
             };
             /** @description Validation Error */
@@ -5267,37 +5507,6 @@ export interface operations {
             };
         };
     };
-    service_categories_api_v1_setup_service_categories_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-user-id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ServiceCategoryOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     common_questions_api_v1_setup_common_questions_get: {
         parameters: {
             query?: never;
@@ -5316,6 +5525,243 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommonQuestionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    departments_api_v1_setup_departments_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_department_api_v1_setup_departments_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_department_api_v1_setup_departments__department_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                department_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_department_api_v1_setup_departments__department_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                department_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    users_api_v1_setup_users_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserAdminOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_user_api_v1_setup_users_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_user_api_v1_setup_users__user_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserAdminOut"];
                 };
             };
             /** @description Validation Error */

@@ -19,7 +19,7 @@ from app.ai.errors import StructuredOutputError
 from app.ai.gateway import gateway
 from app.ai.prompts import ChunkRef, render, version_of
 from app.db.base import utcnow
-from app.db.models import Chunk, Extraction, Proposal, ServiceCategory
+from app.db.models import Chunk, Extraction, Proposal
 from app.db.session import session_scope
 from app.extraction import context as ctx
 from app.extraction.groups import GROUP_LABELS, GROUPS_BY_SECTION, SECTION_MODELS, Group
@@ -31,7 +31,6 @@ from app.schemas.extraction.sections import PricingTemplate
 
 log = get_logger(__name__)
 SCHEMA_VERSION = "1"
-MAX_CATEGORIES = 4
 Progress = Callable[[int, str], None]
 
 
@@ -40,11 +39,6 @@ class RunResult:
     run_id: uuid.UUID
     message: str
     failed_groups: list[str] = field(default_factory=list)
-
-
-def _categories(session) -> list[str]:
-    return list(session.scalars(select(ServiceCategory.name).where(ServiceCategory.active.is_(True))
-                                .order_by(ServiceCategory.sort_order)))
 
 
 _NOT_PAYMENT = re.compile(r"performance (security|bank guarantee)|\bbank guarantee\b|\bpbg\b|earnest money|\bemd\b|"
@@ -58,29 +52,15 @@ def _clean_payments(data: dict[str, Any]) -> None:
                                       if not _NOT_PAYMENT.search(f"{m.get('name', '')} {m.get('trigger') or ''}")]
 
 
-def _clean_categories(data: dict[str, Any], allowed: list[str]) -> None:
-    by_lower = {c.casefold(): c for c in allowed}
-    if isinstance(data.get("service_categories"), list):
-        data["service_categories"] = list(dict.fromkeys(
-            by_lower[c.casefold()] for c in data["service_categories"] if isinstance(c, str) and c.casefold() in by_lower
-        ))[:MAX_CATEGORIES]   # the model lists the best fits first; more than 4 tags stops being informative
-    for it in data.get("items") or []:
-        if isinstance(it, dict) and it.get("service_category"):
-            it["service_category"] = by_lower.get(str(it["service_category"]).casefold())
-
-
-def _run_group(g: Group, proposal_id: uuid.UUID, model: type[BaseModel], docs: dict, categories: list[str],
-               data: dict[str, Any]) -> tuple[dict[str, Any], int]:
+def _run_group(g: Group, proposal_id: uuid.UUID, model: type[BaseModel], docs: dict, data: dict[str, Any]) -> tuple[dict[str, Any], int]:
     with session_scope() as s:
         ranked = ctx.rank(g, ctx.candidates(s, proposal_id, g, docs), docs)
         batch_refs = [ctx.chunk_refs(b, docs) for b in ctx.batches(ranked, docs)]
     out_model = group_output_model(g.id, model, g.fields)
     refs = {d.label: d.id for d in docs.values()}
-    use_categories = "service_categories" in g.fields or "items" in g.fields and g.section == "requirements"
     calls = 0
     for chunks in batch_refs:
-        prompt = render("extract.md.j2", task=g.task, notes=list(g.notes),
-                        categories=categories if use_categories else [], chunks=chunks).text
+        prompt = render("extract.md.j2", task=g.task, notes=list(g.notes), chunks=chunks).text
         out = gateway.complete_structured("extract", prompt, out_model)
         calls += 1
         part = {f: to_stored(getattr(out, f), model.model_fields[f].annotation, refs) for f in g.fields}
@@ -161,7 +141,6 @@ def run_section(proposal_id: uuid.UUID, section: str, progress: Progress) -> Run
     run_id = uuid.uuid4()
     with session_scope() as s:
         docs = ctx.documents(s, proposal_id)
-        categories = _categories(s)
     if not docs:
         raise RuntimeError("The proposal has no documents")
     data: dict[str, Any] = {}
@@ -171,7 +150,7 @@ def run_section(proposal_id: uuid.UUID, section: str, progress: Progress) -> Run
     for i, g in enumerate(groups):
         progress(int(i * 100 / steps), f"Step {i + 1} of {steps}: {GROUP_LABELS[g.id]}")
         try:
-            data, n = _run_group(g, proposal_id, model, docs, categories, data)
+            data, n = _run_group(g, proposal_id, model, docs, data)
             calls += n
         except StructuredOutputError as exc:
             log.warning("extract.group_failed", section=section, group=g.id, error=exc.error[:300])
@@ -187,7 +166,6 @@ def run_section(proposal_id: uuid.UUID, section: str, progress: Progress) -> Run
         except StructuredOutputError as exc:
             log.warning("extract.group_failed", section=section, group="P3", error=exc.error[:300])
             failed.append("P3")
-    _clean_categories(data, categories)
     _clean_payments(data)
     stored = model.model_validate(data).model_dump(mode="json")
 

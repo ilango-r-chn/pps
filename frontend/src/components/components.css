@@ -261,7 +261,7 @@ mark, .paper mark { background: var(--color-highlight); color: inherit; }
 .tchart-label { display: flex; flex-direction: column; min-width: 0; line-height: var(--line-height-meta); padding: var(--space-half) 0; }
 .tchart-label > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tchart-label-strong { font-weight: var(--font-weight-bold); }
-.tchart-track { position: relative; height: var(--size-chart-row); }
+.tchart-track { position: relative; height: 100%; min-height: var(--size-chart-row); align-self: stretch; }
 .tchart-axis .tchart-track { height: var(--line-height-meta); }
 .tchart-tick { position: absolute; transform: translateX(-50%); color: var(--color-text-muted); white-space: nowrap; }
 .tchart-today-label { color: var(--color-status-warning-text); top: calc(var(--line-height-meta) * -1); }
@@ -276,6 +276,9 @@ mark, .paper mark { background: var(--color-highlight); color: inherit; }
 .tchart-bar:focus-visible, .tchart-point:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus); outline-offset: var(--space-half); }
 .tone-implementation { background: var(--color-chart-implementation); }
 .tone-om { background: var(--color-chart-om); }
+.tone-phase { background: var(--color-chart-phase); }
+.tone-om-phase { background: var(--color-chart-om-phase); }
+.tchart-point.is-strong { width: var(--size-chart-point-strong); height: var(--size-chart-point-strong); }
 .tone-milestone { background: var(--color-chart-milestone); }
 .chart-legend { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); color: var(--color-text-muted); font-size: var(--font-size-meta); }
 .chart-legend span { display: inline-flex; align-items: center; gap: var(--space-1); }
@@ -301,3 +304,96 @@ mark, .paper mark { background: var(--color-highlight); color: inherit; }
 .tracker-on { background: var(--color-green-400); }
 .tracker-todo { background: var(--color-status-warning-bg); }
 .tracker-off { background: var(--color-progress-track); }
+
+/* ---- Search box with icon (P-Toolbar, D19) ---- */
+.search-box { display: inline-flex; align-items: center; gap: var(--space-1-5); min-width: var(--size-search-min); padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--color-border-control); border-radius: var(--radius-input); background: var(--color-surface); color: var(--color-text-muted); }
+.search-box:focus-within { outline: var(--focus-ring-width) solid var(--color-focus); }
+.search-box svg { width: var(--size-icon); height: var(--size-icon); flex: none; }
+.search-box input { flex: 1; min-height: var(--size-control-height); border: 0; background: transparent; outline: none; color: var(--color-text); }
+.toolbar .search-box { flex: 1; }
+
+/* ---- Metric tiles (P-Metrics, D19) ---- */
+.metric-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+.metric-icon { display: inline-flex; align-items: center; justify-content: center; width: var(--size-card-icon); height: var(--size-card-icon);
+  border-radius: var(--radius-md); }
+.metric-icon svg { width: var(--size-icon); height: var(--size-icon); }
+.metric-icon.tone-info { background: var(--color-status-info-bg); color: var(--color-status-info-text); }
+.metric-icon.tone-success { background: var(--color-status-success-bg); color: var(--color-status-success-text); }
+.metric-icon.tone-warning { background: var(--color-status-warning-bg); color: var(--color-status-warning-text); }
+.metric-icon.tone-danger { background: var(--color-status-danger-bg); color: var(--color-status-danger-text); }
+.metric-icon.tone-neutral { background: var(--color-status-neutral-bg); color: var(--color-status-neutral-text); }
+.metric-card.is-button { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  transition: box-shadow var(--duration-fast) ease, border-color var(--duration-fast) ease; }
+.metric-card.is-button:hover { box-shadow: var(--shadow-card-hover); }
+.metric-card.is-active { border-color: var(--color-action); box-shadow: inset 0 0 0 var(--border-width) var(--color-action); }
+.metric-card.is-button:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus); outline-offset: var(--space-half); }
+
+/* ---- List rows that open a record (P-Table, D19) ---- */
+.list-toolbar { padding: var(--space-2) var(--space-4); border-bottom: var(--border-width) solid var(--color-divider); }
+.list-toolbar .toolbar { margin: 0; }
+.table tr.row-link { cursor: pointer; }
+.table .row-chevron { width: var(--size-icon); color: var(--color-text-muted); vertical-align: middle; }
+.table .row-chevron svg { width: var(--size-icon); height: var(--size-icon); transition: transform var(--duration-fast) ease; }
+.table tr.row-link:hover .row-chevron svg { transform: translateX(var(--space-half)); color: var(--color-action); }
+.proposal-cell { display: flex; align-items: center; gap: var(--space-3); }
+.proposal-avatar { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--size-avatar); height: var(--size-avatar);
+  border-radius: var(--radius-md); background: var(--color-status-info-bg); color: var(--color-action);
+  font-size: var(--font-size-meta); font-weight: var(--font-weight-bold); letter-spacing: var(--letter-spacing-title); }
+.table td .proposal-name { display: block; font-weight: var(--font-weight-semibold); }
+.deadline-date { display: block; margin-bottom: var(--space-1); font-weight: var(--font-weight-medium); }
+.card-flush > .card-body > .table-scroll { margin: 0; }
+@media (max-width: 650px) { .metric-card .metric-num { font-size: var(--font-size-page-title); } }
+.setup-grid { align-items: start; }
+
+/* ---- Departments and team (Overview, D19) ---- */
+.dept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--size-search-min) * 1.3), 1fr)); gap: var(--space-4); }
+.dept-col { display: flex; flex-direction: column; gap: var(--space-2); }
+.dept-col-title, .assign-col legend { display: inline-flex; align-items: center; gap: var(--space-1-5); color: var(--color-text-muted);
+  font-size: var(--font-size-meta); font-weight: var(--font-weight-semibold); }
+.dept-col-title svg, .assign-col legend svg { width: var(--size-icon); height: var(--size-icon); color: var(--color-action); }
+.dept-item { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md); background: var(--color-surface-muted); }
+.person-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.person-chip { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-half) var(--space-2);
+  border-radius: var(--radius-pill); background: var(--color-surface); box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+  font-size: var(--font-size-meta); }
+.person-chip svg { width: var(--font-size-meta); height: var(--font-size-meta); color: var(--color-text-muted); }
+.assign-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.assign-col { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.assign-col legend { margin-bottom: var(--space-2); }
+.assign-dept { padding: var(--space-1-5) var(--space-2); border-radius: var(--radius-md); }
+.assign-dept.is-on { background: var(--color-surface-muted); }
+.assign-dept .checkbox { margin: 0; }
+.assign-people { display: flex; flex-direction: column; gap: var(--space-1); margin: var(--space-1) 0 var(--space-1) var(--space-6); }
+@media (max-width: 650px) { .assign-grid { grid-template-columns: 1fr; } }
+
+/* ---- Timeline charts (Timelines screen, D19) ---- */
+.timeline-charts { display: flex; flex-direction: column; gap: var(--space-4); }
+.timeline-chart h3 { margin: 0 0 var(--space-1); font-size: var(--font-size-card-title); }
+.timeline-chart + .timeline-chart { padding-top: var(--space-3); border-top: var(--border-width) solid var(--color-divider); }
+
+/* Milestone markers (D19): a coloured vertical line through every row, numbered at the top; colour via --marker-color. */
+.tchart-marker { position: absolute; top: 0; bottom: 0; border-left: var(--space-half) solid var(--marker-color, var(--color-text)); transform: translateX(-50%); }
+.tchart-marker-row .tchart-track { height: var(--size-chart-row); }
+.tchart-marker-badge { position: absolute; top: 50%;
+  transform: translate(calc(-50% - var(--stack, 0) * (var(--size-chart-point-strong) + var(--space-1))), -50%); display: inline-flex; align-items: center; justify-content: center;
+  min-width: var(--size-chart-point-strong); height: var(--size-chart-point-strong); padding: 0 var(--space-1); border-radius: var(--radius-pill);
+  background: var(--marker-color, var(--color-text)); color: var(--color-white); font-size: var(--font-size-badge); font-weight: var(--font-weight-bold);
+  box-shadow: 0 0 0 var(--space-half) var(--color-surface); cursor: default; z-index: 1; }
+.tchart-marker-badge:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus); outline-offset: var(--space-half); }
+.mk-1 { --marker-color: var(--color-kd-issue-rule); }
+.mk-2 { --marker-color: var(--color-kd-query-rule); }
+.mk-3 { --marker-color: var(--color-kd-prebid-rule); }
+.mk-4 { --marker-color: var(--color-kd-opening-rule); }
+.mk-5 { --marker-color: var(--color-kd-award-rule); }
+.mk-6 { --marker-color: var(--color-kd-start-rule); }
+.mk-7 { --marker-color: var(--color-kd-present-rule); }
+.mk-8 { --marker-color: var(--color-action-600); }
+.mk-other { --marker-color: var(--color-kd-other-rule); }
+.mk-om { --marker-color: var(--color-ink-900); }
+.tchart-point.has-marker { background: var(--marker-color); }
+.tchart-point.has-marker.tone-om { width: var(--size-chart-point-strong); height: var(--size-chart-point-strong); }
+.tchart-marker-badge.is-inline { position: static; transform: none; box-shadow: none; margin-right: var(--space-1); vertical-align: middle; }
+/* Light rules between chart rows (D19), in every time chart; the axis and marker rows have none. */
+.tchart-group > .tchart-row:not(:last-child) { border-bottom: var(--border-width) solid var(--color-divider); }
