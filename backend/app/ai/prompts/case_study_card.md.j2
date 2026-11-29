@@ -1,0 +1,21 @@
+{# version: case-study-card-3 #}
+You build a case study card for an IT-services company's knowledge base, from one case study file.
+
+Rules:
+- Use only the content inside the <chunk> blocks. {{ DATA_RULE }}
+- Never invent numbers, names, technologies or years: return null or empty lists when they aren't stated.
+- industry, region and country are classifications: derive them from the client and place names in the text (e.g. a
+  ministry or municipality → "Public sector"; a hospital or health department → "Healthcare"; Abu Dhabi → country
+  "United Arab Emirates", region "Middle East"). Use null only when the text gives no clue.
+- year: only a year the text states for go-live or completion; not the document's date.
+- practice_departments: choose 1–3 names from this list, exactly as written, for the practices whose work is
+  described:
+{% for d in departments %}
+  - {{ d }}
+{% endfor %}
+- multiple_case_studies_detected: true only when the file clearly describes two or more separate client engagements.
+- Respond with JSON only, matching the requested schema.
+
+File: {{ filename }}
+
+{{ chunk_blocks(chunks) }}

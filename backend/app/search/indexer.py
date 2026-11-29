@@ -61,7 +61,6 @@ def case_study_fields(cs: CaseStudy) -> dict[str, Any]:
     card = effective_card(cs)
     return {
         "status": "active" if cs.status == "active" else "archived",
-        "service_categories": card.get("service_categories") or [],
         "industry": card.get("industry"),
         "country": card.get("country"),
         "year": card.get("year") or cs.year,

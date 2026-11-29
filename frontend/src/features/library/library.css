@@ -1,0 +1,20 @@
+/* Case study library (spec §12.5; D19). Tokens only. */
+.lib-filters { margin: var(--space-2) 0 0; }
+.lib-filters .select { flex: 1; min-width: calc(var(--size-search-min) * 0.7); }
+.proposal-avatar svg { width: var(--size-icon); height: var(--size-icon); }
+.back-link { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-meta); text-decoration: none; }
+.back-link svg { width: var(--size-icon); height: var(--size-icon); }
+.cs-head { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-3); }
+.cs-head h1 { margin: 0; display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.cs-facts { margin: 0; }
+.cs-scale { margin-top: var(--space-3); }
+.cs-facts .vvalue { margin: 0; }
+.cs-text { margin: 0; white-space: pre-wrap; }
+.cs-outcomes { margin: 0; padding-left: var(--space-6); }
+.cs-outcomes li + li { margin-top: var(--space-1); }
+.cs-page { white-space: pre-wrap; margin: 0; font-family: var(--font-sans); font-size: var(--font-size-meta); color: var(--color-text); }
+.cs-depts { grid-column: 1 / -1; margin: 0 0 var(--space-3); padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.cs-depts legend { width: 100%; margin-bottom: var(--space-1); font-size: var(--font-size-meta); color: var(--color-text-muted); font-weight: var(--font-weight-medium); }
+.batch-title { margin: 0; }
+.batch-metrics { margin-top: var(--space-3); }
+.spin-inline { width: var(--size-icon); height: var(--size-icon); margin-left: var(--space-1); vertical-align: middle; animation: spin 1s linear infinite; }

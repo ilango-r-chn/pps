@@ -132,7 +132,7 @@ Question texts (common, proposal and suggestions) are also indexed in OpenSearch
 
 **case_study_files**: `batch_id`, `path_in_zip`, `filename`, `ext`, `sha256`, `status` (`queued|processing|ready|duplicate|version_conflict|failed|skipped`), `error`, `case_study_id` (nullable).
 
-**case_studies**: `title`, `source_file_id`, `original_key`, `pdf_key`, `sha256`, `card` (JSONB, AI card, §4.6), `card_overrides` (JSONB, Practice edits merged over `card`), `status` (`active|archived|review`), `review_reason` (e.g. `multiple_case_studies`), `year` (denormalised from effective card for filtering).
+**case_studies**: `title`, `filename`, `source_file_id`, `original_key`, `pdf_key`, `sha256`, `page_count`, `card` (JSONB, AI card, §4.6), `card_overrides` (JSONB, Practice edits merged over `card`; kept when the card is rebuilt), `status` (`active|archived|review`), `review_reason` (`processing`, `multiple_case_studies`, `replaced`), `year` (denormalised from the effective card), `department_ids` (practice departments: pre-filled from the card's `practice_departments`, editable by Practice; library filter only, not used in matching), `departments_edited` (once true, rebuilding the card never changes them). Page text lives in `document_pages` under the case study's id.
 
 Case study cards are also stored as one extra chunk per case study (`element_type = 'card'`) so matching can retrieve on card text.
 
@@ -341,7 +341,8 @@ class CaseStudyCard(BaseModel):
     client_display_name: str | None          # e.g. "Large Indian private bank" when anonymised
     client_confidential: bool
     industry: str | None; region: str | None; country: str | None
-    service_categories: list[str]
+    practice_departments: list[str]          # 1–3 names from the active practice departments except Pre-Sales (the small
+                                             # model tags everything with it; Practice adds it by hand); mapped to ids by code
     technologies: list[str]
     scope_summary: str                       # ≤ 120 words
     scale: dict[str, str] = {}               # e.g. {"users": "25,000", "servers": "1,200"}
@@ -580,14 +581,14 @@ Scope filters: one proposal → `term proposal_id`; all proposals → `terms pro
 
 ## 10. Case study matching
 
-Inputs: effective requirements `R` (with `must_have`), the Overview's industry and country, and the proposal's assigned practice departments. *(Service categories were replaced by departments on 2026-11-28; how case study cards are tagged — practice departments or another list — is decided in phase 8.)*
+Inputs: effective requirements `R` (with `must_have`), the Overview's industry and country. *(Decided 2026-11-29: matching uses no category or department signal; case studies carry practice departments for the library only.)*
 
 1. **Optional rewrite** (`MATCH_REWRITE`, default off in `laptop`, on in `cloud-*`): `fast` purpose rewrites each requirement into how a case study would describe delivering it ("We managed 1,200 servers across two data centres…"). Search with both the original and rewritten text.
 2. **Candidates per requirement**: hybrid search (§9.1) over active case study chunks (including card chunks), top 40 → rerank with the requirement text → keep the top 15. Normalise rerank scores to 0–1 (sigmoid of logits, or the provider's relevance score).
 3. **Aggregate per case study**: `req_score[c][r]` = max chunk score of case study `c` for requirement `r`; keep the best 2 chunks as evidence.
 4. **Coverage** = Σ weight(r) for `req_score ≥ MATCH_COVER_THRESHOLD` (default 0.5) / Σ weight(r), where weight = 2 for must-have, else 1.
 5. **Strength** = mean of the case study's top 3 `req_score` values.
-6. **Metadata boost** (0–1) = mean of: practice department overlap (Jaccard; see the note above), industry match (1/0), same country (1) or region (0.5), recency (1 if within 5 years, 0.5 within 10, else 0).
+6. **Metadata boost** (0–1) = mean of: industry match (1/0), same country (1) or region (0.5), recency (1 if within 5 years, 0.5 within 10, else 0).
 7. **Score** = `0.5·coverage + 0.3·strength + 0.2·metadata_boost` (weights in config).
 8. Keep the top `MATCH_TOP_N` (default 15). For the top 10, the `rationale` purpose writes 2–3 sentences on why it fits and which requirements it covers, using only the card and evidence snippets.
 9. Carry over `mapped`/`dismissed` states; mark case studies not in the previous run as `is_new`.
@@ -634,7 +635,8 @@ All under `/api/v1`. Permission names refer to §2.2.
 **Case studies**
 - `POST /case-studies/batches` (multipart zip) · `GET /case-studies/batches` · `GET /case-studies/batches/{id}` (with files)
 - `POST /case-studies/files/{id}/retry` · `POST /case-studies/files/{id}/resolve-version` (body: `replace|keep_both`)
-- `GET /case-studies` (filters) · `GET /case-studies/{id}` · `PATCH /case-studies/{id}/card` · `POST /case-studies/{id}/archive`
+- `GET /case-studies` (filters: q, department, industry, technology, country/region, year, status; returns items + facets) · `GET /case-studies/{id}` · `PATCH /case-studies/{id}/card` (card fields + `department_ids`) · `POST /case-studies/{id}/archive` · `POST /case-studies/{id}/activate` (restore, or approve one flagged for review) · `POST /case-studies/{id}/rebuild-card` (re-run the AI card; edits kept)
+- `GET /case-studies/{id}/pages` (text by page)
 - `GET /case-studies/{id}/pdf` · `GET /case-studies/{id}/original`
 
 **Matching**
@@ -671,7 +673,7 @@ The content of each screen is defined below. Layout and visual design come from 
    - **Search** (proposal scope): search box, passages/Ask toggle, results, "Save as Key Consideration".
 3. **Document viewer** (side panel or full page): PDF.js view of the canonical PDF, page navigation, quote highlighting from citations.
 4. **Global search**: same as proposal search with scope "all proposals" and a proposal column; saving asks which proposal.
-5. **Case study library**: list with filters; detail page (card with edit for Practice, original download, text by page); "Upload zip"; batches list; batch detail with per-file status, errors, retry, version-conflict resolution.
+5. **Case study library**: list with search, status segments (Active / Needs review / Archived) and filters (practice department, industry, technology, region, year); detail page (card with edit for Practice incl. practices, View PDF in the viewer, original download, text by page, archive/restore, "Keep as one case study" for files flagged as several, rebuild card); "Upload ZIP"; batches list with per-status counts; batch detail with metric tiles, per-file status and reasons, Retry for failed files, Replace / Keep both for version conflicts.
 6. **Setup**: Common questions (order arrows, add/edit dialog with a live duplicate warning, deactivate/activate); Departments (Practice and Delivery cards: name, people count, status; add, rename, deactivate, delete when unused); Users (search, role filter; name/email, department, role, status; add, edit, deactivate); AI models (read-only).
 
 ## 13. Edge cases

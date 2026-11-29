@@ -28,7 +28,7 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
       <Drawer open={!!target} onOpenChange={(o) => !o && setTarget(null)} title="Source evidence" subtitle={title}>
         {target && (
           <Suspense fallback={<Loading>Loading viewer…</Loading>}>
-            <PdfViewer target={target} onOpenFullPage={() => { setTarget(null); navigate(fullPageUrl); }} />
+            <PdfViewer target={target} onOpenFullPage={target.pdfUrl ? undefined : () => { setTarget(null); navigate(fullPageUrl); }} />
           </Suspense>
         )}
       </Drawer>

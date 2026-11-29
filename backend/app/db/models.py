@@ -339,6 +339,10 @@ class CaseStudy(Base):
     status: Mapped[str] = mapped_column(String(10), default="active")
     review_reason: Mapped[str | None] = mapped_column(String(100))
     year: Mapped[int | None] = mapped_column(Integer)
+    # Practice departments the case study belongs to (library filter; not used in matching). Pre-filled by the AI
+    # card; once a Practice user edits them, re-running the card never changes them.
+    department_ids: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(UUID(as_uuid=True)), default=list)
+    departments_edited: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 # ---------------------------------------------------------------- 3.7 Requirements and matching

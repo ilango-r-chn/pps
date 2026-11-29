@@ -147,10 +147,10 @@ An RFP usually arrives as several documents: the main RFP, annexures, pricing/co
 
 - **FR-39** Practice can upload a zip of case studies containing PDF, PPTX, PPT, DOCX and DOC files.
 - **FR-40** A background pipeline processes each file. An upload batch screen shows per-file status (queued, processing, ready, duplicate, failed with reason) and allows retrying failed files.
-- **FR-41** For each case study the system builds a **case study card**: title, client display name, confidential flag (client must not be named externally), industry, region/country, service categories, technologies/platforms, scope summary, scale indicators (users, servers, applications, team size), duration, year, and outcomes/benefits. Practice can edit the card.
+- **FR-41** For each case study the system builds a **case study card**: title, client display name, confidential flag (client must not be named externally), industry, region/country, practice departments (pre-filled from the department list; used to filter the library, not for matching), technologies/platforms, scope summary, scale indicators (users, servers, applications, team size), duration, year, and outcomes/benefits. Practice can edit the card.
 - **FR-42** Files with identical content are skipped as duplicates. A file with the same name but different content is flagged as a possible new version; Practice chooses to replace the old one or keep both.
 - **FR-43** One case study per file is assumed. If a file appears to contain several case studies, it is flagged for Practice review.
-- **FR-44** The case study library lists all case studies with filters (service category, industry, technology, region, year) and a detail view with the card, the original file and its text.
+- **FR-44** The case study library lists all case studies with filters (practice department, industry, technology, region, year) and a detail view with the card, the original file and its text.
 - **FR-45** Practice can archive a case study, which removes it from matching.
 
 ### 5.12 Case Studies tab (per proposal)

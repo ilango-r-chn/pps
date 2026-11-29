@@ -17,6 +17,7 @@ export interface ViewerTarget {
   quote?: string | null;
   label?: string;       // D1
   filename?: string;
+  pdfUrl?: string;      // another PDF endpoint (e.g. a case study); default: the proposal document's canonical PDF
 }
 
 /** Canonical PDF with page navigation and quote highlighting (FR-7, FR-9). */
@@ -43,9 +44,9 @@ export function PdfViewer({ target, fullPage = false, onOpenFullPage }: {
   // Wait for the dev identity: on a deep link the first render can precede the user switcher's choice.
   const { userId } = useAuth();
   const file = useMemo(() => (userId ? {
-    url: `/api/v1/documents/${target.documentId}/pdf`,
+    url: target.pdfUrl ?? `/api/v1/documents/${target.documentId}/pdf`,
     httpHeaders: { "X-User-Id": userId },
-  } : null), [target.documentId, userId]);
+  } : null), [target.documentId, target.pdfUrl, userId]);
 
   const quoteForPage = page === (target.page ?? 1) ? target.quote : null;
 

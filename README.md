@@ -151,7 +151,7 @@ samples/           sample RFPs and case studies (git-ignored)
 | 5 | Search + Key Considerations | **Done** |
 | 6 | Extracted screens: Overview, Scope, Eligibility, Pricing, Penalties, SLAs | **Done** |
 | 7 | Setup + Q&A: common questions, departments, users; answering, manual + AI-suggested questions, duplicates, Word export | **Done** |
-| 8 | Case study library | |
+| 8 | Case study library: zip batches, duplicates/versions, cards with practice departments, library + detail, archive | **Done** |
 | 9 | Case Studies tab (matching) | |
 | 10 | Hardening | |
 
@@ -242,6 +242,18 @@ Progress is under **Processing details → Extraction**: six steps, one per scre
 
 Memory: the API and `llm` worker load the query embedder in bfloat16 (`EMBED_ROLE=query`, `models.yaml`
 `query_dtype`), so search, extraction and indexing fit in Docker's 8 GB together.
+
+### Checking phase 8
+
+1. Switch to **Meera Iyer · Practice**. **Library → Upload ZIP** with PDF, PPTX, PPT, DOCX and DOC case studies plus a
+   duplicate and an unsupported file. The batch screen shows each file: Ready, Duplicate (same content), Skipped
+   (with the reason), Failed (e.g. scanned, with Retry), and *New version?* for a known filename with different
+   content (**Replace** archives the old one; **Keep both**) (AC-8).
+2. Conversion and reading take ~1 min per file; each card ~1 min on the laptop model. Files describing several
+   engagements land in **Needs review** ("Keep as one case study" or re-upload split).
+3. **Library**: filter by practice, industry, technology, region and year; open a case study → card, **View PDF**,
+   **Original**, text by page. **Edit card** (practices included) → *Edited* marks; **Rebuild card** keeps your edits.
+   **Archive** removes it from matching; **Restore** brings it back.
 
 ### Checking phase 7
 

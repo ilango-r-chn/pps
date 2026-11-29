@@ -587,6 +587,217 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/case-studies/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Batches */
+        get: operations["batches_api_v1_case_studies_batches_get"];
+        put?: never;
+        /**
+         * Upload Batch
+         * @description FR-39: a zip of PDF, PPTX, PPT, DOCX and DOC case studies; processed in the background.
+         */
+        post: operations["upload_batch_api_v1_case_studies_batches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/case-studies/batches/{batch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Batch */
+        get: operations["batch_api_v1_case_studies_batches__batch_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/case-studies/files/{file_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry */
+        post: operations["retry_api_v1_case_studies_files__file_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/case-studies/files/{file_id}/resolve-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve */
+        post: operations["resolve_api_v1_case_studies_files__file_id__resolve_version_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/case-studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Library */
+        get: operations["library_api_v1_case_studies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/case-studies/{case_study_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detail */
+        get: operations["detail_api_v1_case_studies__case_study_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/case-studies/{case_study_id}/card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit Card */
+        patch: operations["edit_card_api_v1_case_studies__case_study_id__card_patch"];
+        trace?: never;
+    };
+    "/api/v1/case-studies/{case_study_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive */
+        post: operations["archive_api_v1_case_studies__case_study_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/case-studies/{case_study_id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate
+         * @description Restore an archived case study, or approve one flagged for review (several case studies in one file).
+         */
+        post: operations["activate_api_v1_case_studies__case_study_id__activate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/case-studies/{case_study_id}/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Page Text */
+        get: operations["page_text_api_v1_case_studies__case_study_id__pages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/case-studies/{case_study_id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pdf */
+        get: operations["pdf_api_v1_case_studies__case_study_id__pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/case-studies/{case_study_id}/original": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Original */
+        get: operations["original_api_v1_case_studies__case_study_id__original_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/proposals/{proposal_id}/overview": {
         parameters: {
             query?: never;
@@ -1381,6 +1592,119 @@ export interface components {
             /** Model Id */
             model_id: string;
         };
+        /** BatchDetailOut */
+        BatchDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "uploaded" | "unpacking" | "processing" | "done" | "failed";
+            /** Total Files */
+            total_files: number;
+            /** Ready */
+            ready: number;
+            /** Duplicates */
+            duplicates: number;
+            /** Failed */
+            failed: number;
+            /**
+             * Counts
+             * @default {}
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /** Error */
+            error: string | null;
+            /** Uploaded By */
+            uploaded_by: string;
+            /** Uploaded By Name */
+            uploaded_by_name?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Files */
+            files: components["schemas"]["BatchFileOut"][];
+        };
+        /** BatchFileOut */
+        BatchFileOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Path In Zip */
+            path_in_zip: string;
+            /** Filename */
+            filename: string;
+            /** Ext */
+            ext: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "processing" | "ready" | "duplicate" | "version_conflict" | "failed" | "skipped";
+            /** Error */
+            error: string | null;
+            /** Case Study Id */
+            case_study_id: string | null;
+            /** Case Study Title */
+            case_study_title?: string | null;
+            /** Conflict Case Study Id */
+            conflict_case_study_id: string | null;
+            /** Conflict Title */
+            conflict_title?: string | null;
+        };
+        /** BatchOut */
+        BatchOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "uploaded" | "unpacking" | "processing" | "done" | "failed";
+            /** Total Files */
+            total_files: number;
+            /** Ready */
+            ready: number;
+            /** Duplicates */
+            duplicates: number;
+            /** Failed */
+            failed: number;
+            /**
+             * Counts
+             * @default {}
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /** Error */
+            error: string | null;
+            /** Uploaded By */
+            uploaded_by: string;
+            /** Uploaded By Name */
+            uploaded_by_name?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** BidSecurity */
         BidSecurity: {
             /** @description EMD / bid security amount with currency as written */
@@ -1394,10 +1718,261 @@ export interface components {
             /** @description Validity period of the performance guarantee */
             performance_guarantee_validity?: components["schemas"]["Cited_str_"];
         };
+        /** Body_upload_batch_api_v1_case_studies_batches_post */
+        Body_upload_batch_api_v1_case_studies_batches_post: {
+            /** File */
+            file: string;
+        };
         /** Body_upload_documents_api_v1_proposals__proposal_id__documents_post */
         Body_upload_documents_api_v1_proposals__proposal_id__documents_post: {
             /** Files */
             files: string[];
+        };
+        /**
+         * CardUpdate
+         * @description Practice edits (FR-41). Only the fields sent change; department_ids replaces the departments.
+         */
+        CardUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Client Display Name */
+            client_display_name?: string | null;
+            /** Client Confidential */
+            client_confidential?: boolean | null;
+            /** Industry */
+            industry?: string | null;
+            /** Region */
+            region?: string | null;
+            /** Country */
+            country?: string | null;
+            /** Technologies */
+            technologies?: string[] | null;
+            /** Scope Summary */
+            scope_summary?: string | null;
+            /** Scale */
+            scale?: {
+                [key: string]: string;
+            } | null;
+            /** Team Size */
+            team_size?: number | null;
+            /** Duration Months */
+            duration_months?: number | null;
+            /** Year */
+            year?: number | null;
+            /** Outcomes */
+            outcomes?: string[] | null;
+            /** Department Ids */
+            department_ids?: string[] | null;
+        };
+        /** CaseStudyCard */
+        CaseStudyCard: {
+            /**
+             * Title
+             * @description Short title of the engagement, ≤ 15 words
+             */
+            title: string;
+            /**
+             * Client Display Name
+             * @description The client as named, or as described when anonymised (e.g. 'Large Indian private bank')
+             */
+            client_display_name?: string | null;
+            /**
+             * Client Confidential
+             * @description true when the document says the client must not be named or names it only generically
+             * @default false
+             */
+            client_confidential: boolean;
+            /**
+             * Industry
+             * @description Client industry, e.g. Public sector, Banking, Healthcare
+             */
+            industry?: string | null;
+            /**
+             * Region
+             * @description Region, e.g. Middle East, South Asia, North America
+             */
+            region?: string | null;
+            /** Country */
+            country?: string | null;
+            /**
+             * Practice Departments
+             * @description 1–3 names from the department list below that delivered this work
+             */
+            practice_departments?: string[];
+            /**
+             * Technologies
+             * @description Platforms, products and technologies used
+             */
+            technologies?: string[];
+            /**
+             * Scope Summary
+             * @description What was delivered, ≤ 120 words
+             */
+            scope_summary: string;
+            /**
+             * Scale
+             * @description Scale indicators as written, e.g. {'users': '25,000', 'servers': '1,200', 'applications': '40'}
+             */
+            scale?: {
+                [key: string]: string;
+            };
+            /** Team Size */
+            team_size?: number | null;
+            /** Duration Months */
+            duration_months?: number | null;
+            /**
+             * Year
+             * @description Year the engagement went live or was completed
+             */
+            year?: number | null;
+            /**
+             * Outcomes
+             * @description Results and benefits as stated, each ≤ 25 words
+             */
+            outcomes?: string[];
+            /**
+             * Multiple Case Studies Detected
+             * @description true when the file describes two or more separate engagements
+             * @default false
+             */
+            multiple_case_studies_detected: boolean;
+        };
+        /** CaseStudyFacets */
+        CaseStudyFacets: {
+            /**
+             * Industries
+             * @default []
+             */
+            industries: string[];
+            /**
+             * Countries
+             * @default []
+             */
+            countries: string[];
+            /**
+             * Technologies
+             * @default []
+             */
+            technologies: string[];
+            /**
+             * Years
+             * @default []
+             */
+            years: number[];
+        };
+        /** CaseStudyItem */
+        CaseStudyItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Filename */
+            filename: string;
+            /** Client Display Name */
+            client_display_name: string | null;
+            /** Client Confidential */
+            client_confidential: boolean;
+            /** Industry */
+            industry: string | null;
+            /** Region */
+            region: string | null;
+            /** Country */
+            country: string | null;
+            /** Year */
+            year: number | null;
+            /**
+             * Technologies
+             * @default []
+             */
+            technologies: string[];
+            /**
+             * Departments
+             * @default []
+             */
+            departments: components["schemas"]["DeptRef"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived" | "review";
+            /** Review Reason */
+            review_reason: string | null;
+            /** Page Count */
+            page_count: number | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** CaseStudyList */
+        CaseStudyList: {
+            /** Items */
+            items: components["schemas"]["CaseStudyItem"][];
+            facets: components["schemas"]["CaseStudyFacets"];
+        };
+        /** CaseStudyOut */
+        CaseStudyOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Filename */
+            filename: string;
+            /** Client Display Name */
+            client_display_name: string | null;
+            /** Client Confidential */
+            client_confidential: boolean;
+            /** Industry */
+            industry: string | null;
+            /** Region */
+            region: string | null;
+            /** Country */
+            country: string | null;
+            /** Year */
+            year: number | null;
+            /**
+             * Technologies
+             * @default []
+             */
+            technologies: string[];
+            /**
+             * Departments
+             * @default []
+             */
+            departments: components["schemas"]["DeptRef"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived" | "review";
+            /** Review Reason */
+            review_reason: string | null;
+            /** Page Count */
+            page_count: number | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            card: components["schemas"]["CaseStudyCard"] | null;
+            /**
+             * Edited Fields
+             * @default []
+             */
+            edited_fields: string[];
+            /** Departments Edited */
+            departments_edited: boolean;
+            /** Source File Id */
+            source_file_id: string | null;
+            /** Batch Id */
+            batch_id?: string | null;
         };
         /** CategorySuggestOut */
         CategorySuggestOut: {
@@ -1703,6 +2278,16 @@ export interface components {
             name?: string | null;
             /** Active */
             active?: boolean | null;
+        };
+        /** DeptRef */
+        DeptRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
         };
         /** DocRefOut */
         DocRefOut: {
@@ -2378,6 +2963,13 @@ export interface components {
              */
             mandatory_roles: components["schemas"]["MandatoryRole"][];
         };
+        /** PageOut */
+        PageOut: {
+            /** Page No */
+            page_no: number;
+            /** Text */
+            text: string;
+        };
         /** PageTextOut */
         PageTextOut: {
             /**
@@ -3025,6 +3617,14 @@ export interface components {
             industry?: string | null;
             /** Region */
             region?: string | null;
+        };
+        /** ResolveIn */
+        ResolveIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "replace" | "keep_both";
         };
         /** RevertRequest */
         RevertRequest: {
@@ -4908,6 +5508,447 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SuggestionOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    batches_api_v1_case_studies_batches_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_batch_api_v1_case_studies_batches_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_batch_api_v1_case_studies_batches_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    batch_api_v1_case_studies_batches__batch_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_api_v1_case_studies_files__file_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_api_v1_case_studies_files__file_id__resolve_version_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    library_api_v1_case_studies_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                department?: string | null;
+                industry?: string | null;
+                technology?: string | null;
+                country?: string | null;
+                year?: number | null;
+                status?: string | null;
+            };
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudyList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detail_api_v1_case_studies__case_study_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                case_study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_card_api_v1_case_studies__case_study_id__card_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                case_study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_api_v1_case_studies__case_study_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                case_study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_api_v1_case_studies__case_study_id__activate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                case_study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    page_text_api_v1_case_studies__case_study_id__pages_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                case_study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pdf_api_v1_case_studies__case_study_id__pdf_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                case_study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    original_api_v1_case_studies__case_study_id__original_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-user-id"?: string | null;
+            };
+            path: {
+                case_study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

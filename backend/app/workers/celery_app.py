@@ -15,6 +15,7 @@ celery_app = Celery("rfpw", broker=settings.celery_broker_url, include=[
     "app.workers.pipelines",
     "app.workers.tasks_extract",
     "app.workers.tasks_qa",
+    "app.workers.tasks_case_studies",
 ])
 
 celery_app.conf.update(
