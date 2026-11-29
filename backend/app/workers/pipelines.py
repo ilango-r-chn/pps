@@ -14,6 +14,7 @@ from app.db.models import Job, ProposalDocument
 from app.db.session import session_scope
 from app.logs import get_logger
 from app.services import extraction as extraction_service
+from app.services import qa as qa_service
 from app.services import ingestion
 from app.services import jobs as job_service
 from app.services import proposals as proposal_service
@@ -42,15 +43,22 @@ def _update(job_id: uuid.UUID | None, fn: Callable) -> None:
 
 def _refresh(doc_id: uuid.UUID) -> None:
     """Refresh proposal status; when every document has settled after new content, queue extraction."""
-    start = False
+    start = answer = False
     with session_scope() as s:
         pid = s.scalar(select(ProposalDocument.proposal_id).where(ProposalDocument.id == doc_id))
         if pid:
             proposal_service.refresh_status(s, pid)
             if extraction_service.needs_extraction(s, pid):
                 start = bool(extraction_service.queue_sections(s, pid))
+                # New content: add missing common questions and (re)answer every question (spec §5.1, FR-21).
+                # Edited answers are kept; their new answer waits as an alternative (spec §8.1).
+                qa_service.sync_common(s, pid, "system")
+                qa_service.request_answers(s, qa_service.list_questions(s, pid))
+                answer = qa_service.queue_answering(s, pid) is not None
     if start:
         celery_app.send_task("llm.extract_proposal", args=[str(pid)])
+    if answer:   # same single-concurrency llm queue: runs after extraction
+        celery_app.send_task("llm.answer_questions", args=[str(pid)])
 
 
 def _skip_rest(doc_id: uuid.UUID, steps: list[str], reason: str) -> None:

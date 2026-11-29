@@ -150,7 +150,7 @@ samples/           sample RFPs and case studies (git-ignored)
 | 4 | Document ingestion + viewer | **Done** |
 | 5 | Search + Key Considerations | **Done** |
 | 6 | Extracted screens: Overview, Scope, Eligibility, Pricing, Penalties, SLAs | **Done** |
-| 7 | Setup + Q&A | |
+| 7 | Setup + Q&A: common questions, departments, users; answering, manual + AI-suggested questions, duplicates, Word export | **Done** |
 | 8 | Case study library | |
 | 9 | Case Studies tab (matching) | |
 | 10 | Hardening | |
@@ -242,6 +242,22 @@ Progress is under **Processing details → Extraction**: six steps, one per scre
 
 Memory: the API and `llm` worker load the query embedder in bfloat16 (`EMBED_ROLE=query`, `models.yaml`
 `query_dtype`), so search, extraction and indexing fit in Docker's 8 GB together.
+
+### Checking phase 7
+
+1. **Setup → Common questions** (Bid Team): add one that rephrases an existing question (e.g. "How long will the
+   knowledge transfer phase last?") → the *Possible duplicate* warning lists the original with its similarity (AC-6).
+   Reorder with the arrows; deactivate/activate.
+2. **Q&A** on a processed proposal: common questions are added and answered automatically after processing; on an
+   older proposal use **Sync common**. Answers take ~30 s each on the laptop model (the `llm` worker runs one at a
+   time, after extraction). Each answer has citation chips; *Not found in RFP* when the RFP is silent.
+3. **Add question** shows similar existing questions as you type; the new one is answered in the background.
+4. **Suggest with AI** (~1–2 min): suggestions specific to the RFP; any that repeat a common or existing question are
+   removed automatically ("n duplicates removed — why?") (AC-6). Accept → answered; Reject.
+5. Edit an answer (pencil) → *Edited*; **Regenerate** keeps your edit and shows *A new answer is ready* with **Use new
+   answer / Keep mine** (FR-24). **Mark reviewed** records who reviewed. Owner roles: Delivery/Practice users can
+   change only their role's questions; the Bid Team any.
+6. **Export to Word** → one section per category with status, owner, review, answer and sources.
 
 ### Checking phase 5
 

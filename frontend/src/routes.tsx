@@ -13,13 +13,14 @@ import { TimelinesScreen } from "./features/extracted/TimelinesScreen";
 import { EligibilityScreen } from "./features/extracted/EligibilityScreen";
 import { PenaltiesScreen, PricingScreen, ScopeScreen, SlasScreen } from "./features/extracted/SectionScreens";
 import { ProposalWorkspace, WorkspaceTabPlaceholder } from "./features/proposals/ProposalWorkspace";
+import { QaScreen } from "./features/qa/QaScreen";
 import { GlobalSearchPage } from "./features/search/GlobalSearchPage";
 import { KeyConsiderationsPage } from "./features/search/KeyConsiderationsPage";
 import { ProposalSearchPage } from "./features/search/ProposalSearchPage";
 import { SetupPage } from "./features/setup/SetupPage";
 import { AppShell } from "./layout/AppShell";
 
-const tabs = ["qa", "case-studies"] as const;
+const tabs = ["case-studies"] as const;
 
 export const router = createBrowserRouter([
   {
@@ -34,6 +35,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="overview" replace /> },
           ...tabs.map((t) => ({ path: t, element: <WorkspaceTabPlaceholder tab={t} /> })),
           { path: "overview", element: <OverviewScreen /> },
+          { path: "qa", element: <QaScreen /> },
           { path: "key-considerations", element: <KeyConsiderationsPage /> },
           { path: "evaluation", element: <EvaluationScreen /> },
           { path: "timelines", element: <TimelinesScreen /> },

@@ -48,7 +48,6 @@ export function ProposalWorkspace() {
 }
 
 const PHASE: Record<string, string> = {
-  qa: "Q&A arrives in phase 7.",
   "case-studies": "Case study matching arrives in phase 9.",
 };
 

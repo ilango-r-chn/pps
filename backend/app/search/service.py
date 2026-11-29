@@ -145,6 +145,61 @@ class OpenSearchSearchService:
             text=src.get("text") or "", highlights=list((h.get("highlight") or {}).get("text") or []), fused_rank=rank)
 
 
+    # ------------------------------------------------------------------ question duplicates (spec §8.2–8.3)
+
+    @staticmethod
+    def embed_for_similarity(texts: list[str]):
+        """L2-normalised document embeddings (numpy, n × dim), for comparing questions not yet in the index."""
+        try:
+            return get_embedder().embed_documents([" ".join(t.split()) for t in texts])
+        except EmbedderUnavailable as exc:
+            raise SearchUnavailable(str(exc)) from exc
+
+    def similar_questions(self, text: str, proposal_id: uuid.UUID | None, *, k: int = 5,
+                          exclude_refs: set[str] | None = None) -> list["QuestionMatch"]:
+        """Questions closest in meaning to `text`, with cosine similarity: active common questions, plus this
+        proposal's questions and its pending suggestions when a proposal is given. The probe is embedded as a
+        document, like the indexed questions, so the comparison is symmetric."""
+        text = " ".join(text.split())
+        if not text:
+            return []
+        try:
+            vector = get_embedder().embed_documents([text])[0].tolist()
+        except EmbedderUnavailable as exc:
+            raise SearchUnavailable(str(exc)) from exc
+        scope: list[dict[str, Any]] = [{"bool": {"filter": [{"term": {"ref_type": "common"}}, {"term": {"active": True}}]}}]
+        if proposal_id is not None:
+            scope.append({"bool": {"filter": [{"term": {"proposal_id": str(proposal_id)}}, {"term": {"active": True}}]}})
+        flt = {"bool": {"should": scope, "minimum_should_match": 1,
+                        "must_not": [{"ids": {"values": sorted(exclude_refs)}}] if exclude_refs else []}}
+        body = {"size": k, "_source": {"excludes": ["embedding"]},
+                "query": {"knn": {"embedding": {"vector": vector, "k": max(k, 10), "filter": flt}}}}
+        try:
+            resp = get_client().search(index=get_settings().alias("questions"), body=body)
+        except (OSConnectionError, TransportError) as exc:
+            raise SearchUnavailable(f"OpenSearch: {exc}") from exc
+        out = []
+        for h in resp["hits"]["hits"]:
+            src = h["_source"]
+            out.append(QuestionMatch(ref=src["question_ref"], ref_type=src["ref_type"], text=src.get("text") or "",
+                                     similarity=round(innerproduct_to_cosine(h["_score"]), 4)))
+        return out
+
+
+def innerproduct_to_cosine(score: float) -> float:
+    """OpenSearch (faiss, innerproduct) scores are 1 + ip for ip ≥ 0 and 1 / (1 − ip) for ip < 0. Vectors are
+    L2-normalised, so the inner product is the cosine similarity."""
+    return score - 1.0 if score >= 1.0 else 1.0 - 1.0 / score
+
+
+@dataclass
+class QuestionMatch:
+    ref: str              # question / suggestion id
+    ref_type: str         # common | proposal | suggestion
+    text: str
+    similarity: float     # cosine, 0–1 for related texts
+
+
 search_service = OpenSearchSearchService()
 
 

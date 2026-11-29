@@ -1,0 +1,26 @@
+{# version: suggest-questions-2 #}
+You help an IT-services bid team prepare a response to an RFP. Suggest up to {{ max_items }} questions the team should
+answer from this RFP to bid well: questions about facts, constraints, risks and expectations that matter for the
+solution, staffing, pricing or compliance.
+
+Rules:
+- Use only the RFP content inside the <chunk> blocks. {{ DATA_RULE }}
+- Each question must be specific to this RFP, answerable from the RFP, and ask one thing (≤ 25 words).
+- Prefer questions whose answers change the price, the team, the delivery approach, the risk or compliance — e.g.
+  volumes, quantities, integrations, warranties, client-supplied items, acceptance tests, liabilities. Cover different
+  topics; avoid generic "What are the requirements for <component>?" questions.
+- Do NOT repeat or rephrase any existing question listed below, and don't ask about facts the team already has on
+  its screens: client, submission, POC/demo, EMD, performance guarantee, evaluation, timelines, key personnel,
+  payment terms, scope, eligibility, penalties and service levels.
+- category: a short topic such as Delivery, Technical, Commercial, Compliance, Staffing or Risk.
+- owner_role: bid_team (commercial, compliance, process), delivery (operations, transition, people, locations) or
+  practice (technology, architecture, tools, standards).
+- reason: one line on why the answer matters for the bid.
+- Return fewer questions rather than weak ones. Respond with JSON only, matching the requested schema.
+
+Existing questions (don't repeat these):
+{% for q in existing %}
+- {{ q }}
+{% endfor %}
+
+{{ chunk_blocks(chunks) }}

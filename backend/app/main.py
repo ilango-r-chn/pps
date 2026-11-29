@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import dev, documents, jobs, me, proposals, search, sections, setup, system
+from app.api import dev, documents, jobs, me, proposals, qa, search, sections, setup, system
 from app.api.errors import install_error_handlers
 from app.logs import configure_logging, get_logger
 
@@ -49,7 +49,7 @@ def create_app() -> FastAPI:
         docs_url=f"{API_PREFIX}/docs",
     )
     install_error_handlers(app)
-    for r in (system.router, me.router, jobs.router, proposals.router, documents.router, search.router,
+    for r in (system.router, me.router, jobs.router, proposals.router, documents.router, search.router, qa.router,
               sections.router, setup.router, dev.router):
         app.include_router(r, prefix=API_PREFIX)
     return app

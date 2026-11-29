@@ -397,3 +397,6 @@ mark, .paper mark { background: var(--color-highlight); color: inherit; }
 .tchart-marker-badge.is-inline { position: static; transform: none; box-shadow: none; margin-right: var(--space-1); vertical-align: middle; }
 /* Light rules between chart rows (D19), in every time chart; the axis and marker rows have none. */
 .tchart-group > .tchart-row:not(:last-child) { border-bottom: var(--border-width) solid var(--color-divider); }
+.order-cell { display: inline-flex; align-items: center; gap: var(--space-half); }
+.order-cell .btn-ghost.btn-sm { padding: var(--space-half); }
+.table tr.is-inactive td { color: var(--color-text-muted); }

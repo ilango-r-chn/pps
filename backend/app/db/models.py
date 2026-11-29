@@ -241,6 +241,8 @@ class ProposalQuestion(Base):
     answer_edited: Mapped[bool] = mapped_column(Boolean, default=False)
     pending_answer: Mapped[Any | None] = mapped_column(JSONB)  # spec §8.1 step 4: alternative for edited answers
     answer_error: Mapped[str | None] = mapped_column(Text)
+    # Set when an answer is wanted (added, synced, regenerated); the answering task clears it (spec §8.1).
+    answer_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
     reviewed_by: Mapped[str | None] = mapped_column(String(100))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[str] = mapped_column(String(100))

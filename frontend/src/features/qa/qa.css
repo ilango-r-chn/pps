@@ -1,0 +1,35 @@
+/* Q&A screen (spec §12.2; D19). Tokens only. */
+.qa-queue { padding: var(--space-2) var(--space-4) 0; }
+.qa-queue .notice { margin: 0; }
+.qa-groups { display: flex; flex-direction: column; }
+.qa-group h3 { margin: 0; padding: var(--space-2) var(--space-4); font-size: var(--font-size-meta); text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-label); color: var(--color-text-muted); background: var(--color-surface-muted);
+  border-top: var(--border-width) solid var(--color-divider); border-bottom: var(--border-width) solid var(--color-divider); }
+.qa-item { padding: var(--space-3) var(--space-4); border-bottom: var(--border-width) solid var(--color-divider); transition: background var(--duration-fast) ease; }
+.qa-group .qa-item:last-child { border-bottom: 0; }
+.qa-item:hover { background: var(--color-row-hover); }
+.qa-item.is-busy { background: var(--color-status-info-bg); }
+.qa-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.qa-title { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.qa-title strong { font-size: var(--font-size-card-title); line-height: var(--line-height-card-title); }
+.qa-actions { display: inline-flex; align-items: center; gap: var(--space-1); flex: none; }
+.qa-actions .btn-ghost { opacity: 0.6; }
+.qa-item:hover .qa-actions .btn-ghost, .qa-actions .btn-ghost:focus-visible { opacity: 1; }
+.qa-guidance { margin: var(--space-1) 0 0; font-size: var(--font-size-meta); color: var(--color-text-muted); font-style: italic; }
+.qa-answer { margin-top: var(--space-2); }
+.qa-answer p { margin: 0 0 var(--space-1); }
+.qa-answer ul { margin: 0 0 var(--space-1); padding-left: var(--space-6); }
+.qa-notfound { margin: var(--space-2) 0 0; }
+.qa-cites { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-top: var(--space-1); }
+.qa-cites .cite { margin: 0; }
+.qa-pending { margin-top: var(--space-2); }
+.qa-pending-body { margin: var(--space-2) 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--color-surface); }
+.qa-answer-input { min-height: calc(var(--size-control-height) * 8); }
+.sugg-list { list-style: none; margin: 0; padding: 0; }
+.sugg-item { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0;
+  border-bottom: var(--border-width) solid var(--color-divider); }
+.sugg-item:last-child { border-bottom: 0; }
+.sugg-item > div { display: flex; flex-direction: column; gap: var(--space-1); }
+.dup-list { margin: 0; padding-left: var(--space-4); }
+.dup-warning { grid-column: 1 / -1; }
+.dup-warning ul { margin: var(--space-1) 0 0; padding-left: var(--space-4); }

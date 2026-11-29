@@ -118,7 +118,7 @@ The vector dimension is fixed at **1024** (`EMBEDDING_DIM`). Models that output 
 
 Question texts (common, proposal and suggestions) are also indexed in OpenSearch (`rfpw-questions`, §3.2) for duplicate checks.
 
-**proposal_questions**: `proposal_id`, `source` (`common|manual|ai_suggested`), `common_question_id` (nullable), `text`, `category`, `owner_role`, `answer_status` (`pending|answered|partial|not_found|failed`), `answer_text`, `citations` (JSONB), `answer_model_id`, `answer_edited` (bool), `reviewed_by`, `reviewed_at`, `created_by`.
+**proposal_questions**: `proposal_id`, `source` (`common|manual|ai_suggested`), `common_question_id` (nullable), `text`, `category`, `owner_role`, `guidance`, `answer_status` (`pending|answered|partial|not_found|failed`), `answer_text`, `citations` (JSONB; shown one per document page), `answer_model_id`, `answer_edited` (bool), `pending_answer` (JSONB: a regenerated answer waiting for the user's choice when the answer was edited), `answer_error`, `answer_requested_at` (set while an answer is wanted — added, synced, accepted, regenerated, or new documents processed; the answering task clears it, so the current answer stays visible meanwhile), `reviewed_by`, `reviewed_at`, `created_by`.
 
 **question_suggestions**: `proposal_id`, `text`, `category`, `owner_role`, `reason`, `status` (`suggested|accepted|rejected|auto_duplicate`), `duplicate_of_ref`, `similarity`, `run_id`.
 
@@ -620,7 +620,8 @@ All under `/api/v1`. Permission names refer to §2.2.
 **Q&A**
 - `GET /proposals/{id}/questions` (filters: owner_role, status, source)
 - `POST /proposals/{id}/questions/check-duplicates` (body: text) → similar questions
-- `POST /proposals/{id}/questions` (manual) · `PATCH /questions/{id}` (answer edit, reviewed) · `POST /questions/{id}/regenerate`
+- `POST /proposals/{id}/questions` (manual; owner role defaults to the adding user's) · `PATCH /questions/{id}` (answer edit, reviewed, `use_pending_answer`, `dismiss_pending_answer`; owner-role scoped) · `POST /questions/{id}/regenerate` · `DELETE /questions/{id}` (manual and AI-suggested only)
+- `POST /proposals/{id}/questions/answer-all` (Bid Team: re-answer every question)
 - `POST /proposals/{id}/questions/suggest` → job · `GET /proposals/{id}/suggestions` · `POST /suggestions/{id}/accept` · `POST /suggestions/{id}/reject`
 - `POST /proposals/{id}/questions/sync-common`
 - `GET /proposals/{id}/questions/export.docx`
@@ -640,7 +641,7 @@ All under `/api/v1`. Permission names refer to §2.2.
 - `POST /proposals/{id}/matches/run` → job · `GET /proposals/{id}/matches` · `PATCH /matches/{id}` (status, mapped_requirement_keys)
 
 **Setup**
-- `GET/POST /setup/common-questions` · `PATCH/DELETE /setup/common-questions/{id}` · `POST /setup/common-questions/reorder` · `POST /setup/common-questions/check-duplicates`
+- `GET/POST /setup/common-questions` · `PATCH /setup/common-questions/{id}` (edit; `active` to deactivate) · `POST /setup/common-questions/reorder` (all ids in order) · `POST /setup/common-questions/check-duplicates`
 - `GET/POST /setup/departments` · `PATCH/DELETE /setup/departments/{id}` (delete only when unused; Bid Team)
 - `GET/POST /setup/users` · `PATCH /setup/users/{id}` (name, email, department, role, active; Bid Team). `GET /users` (dev switcher) lists active users
 - `GET /setup/ai-models` (active profile, purpose → provider/model, embedding space)
@@ -664,14 +665,14 @@ The content of each screen is defined below. Layout and visual design come from 
    - **Pricing**: Rate cards table, Payment milestones table with per-phase totals and 100% check, Pricing templates (rendered tables + instructions + source link), Commercial terms (currency, price validity, taxes, escalation, payment terms), Export to Excel.
    - **Penalties**: overall cap and termination threshold card; penalties table (type, name, trigger, amount, cap, phase); "SLA credits and deductions" card (read-only, from the SLAs screen's service levels with a penalty).
    - **SLAs**: service levels table (service, metric, priority, target, window, linked penalty), grouped by service; support coverage table (service, hours, mode, holidays); reporting.
-   - **Q&A**: list grouped by category with status, owner role and source filters; answer with citations; edit/regenerate/review; "Add question" with duplicate warning; "Suggest with AI" panel (accept/reject; auto-removed duplicates collapsed with "why"); Export to Word.
+   - **Q&A**: metric tiles (questions, answered, not found, reviewed; clickable filters); questions grouped by category with search, source segments (common/manual/AI-suggested), owner-role and status filters; each question with status, owner, source, Edited/Reviewed badges, guidance, the answer ("- " lines as a list), citation chips (one per document page), and — for its owner role — edit, regenerate (an edited answer is kept; the new one waits with "Use new answer / Keep mine") and mark reviewed; "Answering…" while queued; "Add question" with a live duplicate warning; "Suggest with AI" card (progress, accept/reject; auto-removed duplicates collapsed with "why"); "Sync common"; Export to Word.
    - **Case Studies**: left: in-scope items from the Scope screen (must-have toggle; "Edit on Scope" link); right: ranked case studies (score bar, coverage chips per requirement, evidence snippets, rationale, card facts, confidential flag), Map/Dismiss, filters, "Re-run matching", "new" markers.
    - **Documents**: uploaded documents with kind, pages, text status and parse status; upload more; re-classify; open in viewer.
    - **Search** (proposal scope): search box, passages/Ask toggle, results, "Save as Key Consideration".
 3. **Document viewer** (side panel or full page): PDF.js view of the canonical PDF, page navigation, quote highlighting from citations.
 4. **Global search**: same as proposal search with scope "all proposals" and a proposal column; saving asks which proposal.
 5. **Case study library**: list with filters; detail page (card with edit for Practice, original download, text by page); "Upload zip"; batches list; batch detail with per-file status, errors, retry, version-conflict resolution.
-6. **Setup**: Common questions (sortable list, edit dialog, duplicate warning); Departments (Practice and Delivery cards: name, people count, status; add, rename, deactivate, delete when unused); Users (search, role filter; name/email, department, role, status; add, edit, deactivate); AI models (read-only).
+6. **Setup**: Common questions (order arrows, add/edit dialog with a live duplicate warning, deactivate/activate); Departments (Practice and Delivery cards: name, people count, status; add, rename, deactivate, delete when unused); Users (search, role filter; name/email, department, role, status; add, edit, deactivate); AI models (read-only).
 
 ## 13. Edge cases
 

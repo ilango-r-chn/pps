@@ -10,6 +10,7 @@ from app.auth.identity import User
 from app.auth.permissions import Permission
 from app.db.session import get_db
 from app.schemas.api.ai_models import AiModelsOut
+from app.schemas.api.qa import CommonQuestionIn, CommonQuestionUpdate, DuplicateCheckIn, DuplicateMatchOut, ReorderIn
 from app.schemas.api.setup import (
     CommonQuestionOut,
     DepartmentIn,
@@ -20,6 +21,7 @@ from app.schemas.api.setup import (
     UserUpdate,
 )
 from app.services import ai_models
+from app.services import qa as qa_service
 from app.services import setup as svc
 
 router = APIRouter(prefix="/setup", tags=["setup"])
@@ -28,6 +30,35 @@ router = APIRouter(prefix="/setup", tags=["setup"])
 @router.get("/common-questions", response_model=list[CommonQuestionOut], dependencies=[require(Permission.VIEW)])
 def common_questions(db: Session = Depends(get_db)):
     return svc.list_common_questions(db)
+
+
+@router.post("/common-questions/check-duplicates", response_model=list[DuplicateMatchOut],
+             dependencies=[require(Permission.VIEW)])
+def check_common_duplicates(body: DuplicateCheckIn):
+    """FR-28: similar active common questions (≥ QA_DUP_LOW)."""
+    return qa_service.similar(body.text, None, body.exclude_id)
+
+
+@router.post("/common-questions", response_model=CommonQuestionOut, status_code=201)
+def create_common_question(body: CommonQuestionIn, user: User = require(Permission.SETUP_COMMON_QUESTIONS),
+                           db: Session = Depends(get_db)):
+    c = qa_service.create_common(db, body, user)
+    db.commit()
+    return c
+
+
+@router.patch("/common-questions/{question_id}", response_model=CommonQuestionOut,
+              dependencies=[require(Permission.SETUP_COMMON_QUESTIONS)])
+def update_common_question(question_id: uuid.UUID, body: CommonQuestionUpdate, db: Session = Depends(get_db)):
+    c = qa_service.update_common(db, question_id, body)
+    db.commit()
+    return c
+
+
+@router.post("/common-questions/reorder", status_code=204, dependencies=[require(Permission.SETUP_COMMON_QUESTIONS)])
+def reorder_common_questions(body: ReorderIn, db: Session = Depends(get_db)):
+    qa_service.reorder_common(db, body.ids)
+    db.commit()
 
 
 # ------------------------------------------------------------------ departments
